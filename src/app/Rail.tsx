@@ -19,7 +19,7 @@ export function Rail() {
   const toggleRail = useUiStore((s) => s.toggleRail);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", userSelect: "none" }}>
       <Menu
         data-testid="rail"
         mode="inline"
