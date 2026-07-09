@@ -5,6 +5,7 @@
     "": {
       "name": "dora-box",
       "dependencies": {
+        "@ant-design/icons": "^6.3.2",
         "@tauri-apps/api": "^2",
         "@tauri-apps/plugin-dialog": "^2.7.1",
         "antd": "^6.5.0",

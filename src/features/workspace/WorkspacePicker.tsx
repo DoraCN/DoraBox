@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { Button, Alert, Typography, Space } from "antd";
+import { Button, Typography, Tag, Card, Flex } from "antd";
+import {
+  FolderOpenOutlined,
+  FolderOutlined,
+  CheckCircleFilled,
+  WarningFilled,
+  CloseCircleFilled,
+  InfoCircleOutlined,
+} from "@ant-design/icons";
 import { call } from "../../shared/ipc";
 import type { PathValidation } from "../../shared/types";
-
-const { Text, Paragraph } = Typography;
 
 interface Props {
   onConfirm?: (validation: PathValidation) => void;
@@ -40,57 +46,136 @@ export function WorkspacePicker({ onConfirm }: Props) {
   const canContinue = validation !== null && validation.ok;
 
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", padding: 40 }}>
-      <Typography.Title level={3}>选择工作目录</Typography.Title>
-      <Paragraph>
-        请选择一个用于存放 DoraBox 隔离环境的空文件夹（建议纯英文、无空格路径）。
-      </Paragraph>
+    <Flex
+      align="center"
+      justify="center"
+      style={{
+        minHeight: "calc(100vh - 48px)",
+        background: "var(--color-bg)",
+        padding: 24,
+      }}
+    >
+      <Card
+        style={{
+          width: 580,
+          borderRadius: 12,
+          boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+        }}
+        styles={{ body: { padding: 40 } }}
+      >
+        <Flex vertical gap="large" align="center">
+          <FolderOpenOutlined style={{ fontSize: 48, color: "#1677ff" }} />
 
-      <Space direction="vertical" style={{ width: "100%" }}>
-        <Button type="primary" onClick={handleSelect} loading={busy} size="large">
-          选择工作目录
-        </Button>
+          <div style={{ textAlign: "center" }}>
+            <Typography.Title level={3} style={{ margin: 0 }}>
+              选择工作目录
+            </Typography.Title>
+            <Typography.Text type="secondary">
+              请选择一个文件夹用于存放 DoraBox 隔离环境和课程文件
+            </Typography.Text>
+          </div>
 
-        {cancelled && <Alert message="未选择任何目录。" type="info" showIcon />}
+          <Button
+            type="primary"
+            icon={<FolderOutlined />}
+            onClick={handleSelect}
+            loading={busy}
+            size="large"
+            block
+            style={{ height: 48, fontSize: 15, borderRadius: 8 }}
+          >
+            {busy ? "选择中..." : "浏览文件夹"}
+          </Button>
 
-        {validation !== null && (
-          <>
-            <Text code>{validation.path}</Text>
+          {cancelled && (
+            <Typography.Text type="secondary">
+              <InfoCircleOutlined style={{ marginRight: 4 }} />
+              未选择任何目录。
+            </Typography.Text>
+          )}
 
-            {validation.issues.length === 0 && (
-              <Alert message="路径可用。" type="success" showIcon />
-            )}
+          {validation !== null && (
+            <Card
+              size="small"
+              style={{
+                width: "100%",
+                borderRadius: 8,
+                background: "var(--color-surface)",
+              }}
+              styles={{ body: { padding: 16 } }}
+            >
+              <Flex vertical gap={12}>
+                <Flex align="center" gap={8}>
+                  <FolderOutlined style={{ color: "#1677ff" }} />
+                  <Typography.Text code style={{ flex: 1, fontSize: 13 }}>
+                    {validation.path}
+                  </Typography.Text>
+                  {validation.issues.length === 0 && (
+                    <Tag
+                      color="success"
+                      icon={<CheckCircleFilled />}
+                      style={{ margin: 0 }}
+                    >
+                      路径可用
+                    </Tag>
+                  )}
+                  {validation.issues.length > 0 && !hasError && (
+                    <Tag color="warning" icon={<WarningFilled />} style={{ margin: 0 }}>
+                      需注意
+                    </Tag>
+                  )}
+                  {hasError && (
+                    <Tag color="error" icon={<CloseCircleFilled />} style={{ margin: 0 }}>
+                      不可用
+                    </Tag>
+                  )}
+                </Flex>
 
-            {validation.issues.map((issue, i) => (
-              <Alert
-                key={i}
-                message={issue.message}
-                type={issue.severity === "error" ? "error" : "warning"}
-                showIcon
-                role={issue.severity === "error" ? "alert" : "status"}
-              />
-            ))}
+                {validation.issues.map((issue, i) => (
+                  <Flex key={i} align="flex-start" gap={6}>
+                    {issue.severity === "error" ? (
+                      <CloseCircleFilled style={{ color: "#ff4d4f", marginTop: 3 }} />
+                    ) : (
+                      <WarningFilled style={{ color: "#faad14", marginTop: 3 }} />
+                    )}
+                    <Typography.Text
+                      type={issue.severity === "error" ? "danger" : "warning"}
+                      style={{ fontSize: 13 }}
+                    >
+                      {issue.message}
+                    </Typography.Text>
+                  </Flex>
+                ))}
 
-            {hasError && (
-              <Alert
-                message="该路径存在阻断性问题，请重新选择一个合规目录。"
-                type="error"
-                showIcon
-                data-testid="blocked"
-              />
-            )}
+                {hasError && (
+                  <Typography.Text type="danger" style={{ fontSize: 12 }}>
+                    请选择一个纯英文、无空格的合规目录。
+                  </Typography.Text>
+                )}
+              </Flex>
+            </Card>
+          )}
 
+          <Flex gap={12} style={{ width: "100%" }}>
             <Button
               type="primary"
+              size="large"
               disabled={!canContinue}
               data-testid="continue"
               onClick={handleContinue}
+              block
+              style={{ borderRadius: 8 }}
             >
-              继续
+              确认并继续
             </Button>
-          </>
-        )}
-      </Space>
-    </div>
+            {validation !== null && (
+              <Button size="large" onClick={handleSelect} style={{ borderRadius: 8 }}>
+                重新选择
+              </Button>
+            )}
+          </Flex>
+        </Flex>
+      </Card>
+    </Flex>
   );
 }
