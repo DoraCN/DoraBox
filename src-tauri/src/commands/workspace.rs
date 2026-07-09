@@ -2,17 +2,24 @@
 //!
 //! - `select_workspace_dir`：弹系统原生目录选择框，选中后对整路径做校验并返回。
 //! - `validate_workspace_path_cmd`：仅校验（复验用）。
-//! - `init_workspace_path`：在已校验通过的路径上创建目录树（切片 B）。
-//!
-//! 命令为薄适配；校验/编排逻辑由 core 单测覆盖。
+//! - `init_workspace_path`：在已校验通过的路径上创建目录树 + 持久化路径。
+//! - `get_last_workspace`：读取上次持久化的工作目录路径（启动时调用）。
 
 use crate::core::error::ErrorPayload;
 use crate::core::workspace::validate::PathValidation;
-use crate::core::workspace::{init, validate_path};
+use crate::core::workspace::{init, persistence, validate_path};
 use crate::infra::RealFs;
 use std::path::PathBuf;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
+
+fn app_data_dir(app: &AppHandle) -> Result<PathBuf, ErrorPayload> {
+    app.path().app_data_dir().map_err(|e| ErrorPayload {
+        code: "INTERNAL".to_string(),
+        message: format!("获取应用数据目录失败: {}", e),
+        hint: None,
+    })
+}
 
 /// 弹出系统原生目录选择对话框；用户取消返回 `None`，否则返回该路径的校验结果。
 #[tauri::command]
@@ -33,13 +40,21 @@ pub fn validate_workspace_path_cmd(path: String) -> Result<PathValidation, Error
     Ok(validate_path(&path))
 }
 
-/// 在已校验通过的路径上初始化工作目录树。
-/// 调用前需确认 `validate_path(path).ok == true`。
+/// 在已校验通过的路径上初始化工作目录树并持久化路径。
 #[tauri::command]
-pub fn init_workspace_path(path: String) -> Result<(), ErrorPayload> {
+pub fn init_workspace_path(app: AppHandle, path: String) -> Result<(), ErrorPayload> {
     let base = PathBuf::from(&path);
     let fs = RealFs;
     init::init_workspace_tree(&base, &fs).map_err(ErrorPayload::from)?;
     init::check_disk_space(&base, &fs).map_err(ErrorPayload::from)?;
+    let data_dir = app_data_dir(&app)?;
+    persistence::save_last_workspace(&data_dir, &path)?;
     Ok(())
+}
+
+/// 获取上次持久化的工作目录路径（启动时调用，返回 null 表示从未设置）。
+#[tauri::command]
+pub fn get_last_workspace(app: AppHandle) -> Result<Option<String>, ErrorPayload> {
+    let data_dir = app_data_dir(&app)?;
+    persistence::load_last_workspace(&data_dir).map_err(ErrorPayload::from)
 }

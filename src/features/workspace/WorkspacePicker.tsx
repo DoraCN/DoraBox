@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button, Typography, Tag, Card, Flex } from "antd";
 import {
   FolderOpenOutlined,
@@ -6,7 +6,6 @@ import {
   CheckCircleFilled,
   WarningFilled,
   CloseCircleFilled,
-  InfoCircleOutlined,
 } from "@ant-design/icons";
 import { call } from "../../shared/ipc";
 import type { PathValidation } from "../../shared/types";
@@ -17,17 +16,16 @@ interface Props {
 
 export function WorkspacePicker({ onConfirm }: Props) {
   const [validation, setValidation] = useState<PathValidation | null>(null);
-  const [cancelled, setCancelled] = useState(false);
   const [busy, setBusy] = useState(false);
+  const prevRef = useRef<PathValidation | null>(null);
 
   async function handleSelect() {
     setBusy(true);
-    setCancelled(false);
+    prevRef.current = validation;
     try {
       const result = await call<PathValidation | null>("select_workspace_dir");
       if (result === null) {
-        setCancelled(true);
-        setValidation(null);
+        setValidation(prevRef.current);
       } else {
         setValidation(result);
       }
@@ -42,8 +40,9 @@ export function WorkspacePicker({ onConfirm }: Props) {
     }
   }
 
-  const hasError = validation !== null && !validation.ok;
-  const canContinue = validation !== null && validation.ok;
+  const hasSelection = validation !== null;
+  const hasError = hasSelection && !validation.ok;
+  const canContinue = hasSelection && validation.ok;
 
   return (
     <Flex
@@ -75,26 +74,21 @@ export function WorkspacePicker({ onConfirm }: Props) {
             </Typography.Text>
           </div>
 
-          <Button
-            type="primary"
-            icon={<FolderOutlined />}
-            onClick={handleSelect}
-            loading={busy}
-            size="large"
-            block
-            style={{ height: 48, fontSize: 15, borderRadius: 8 }}
-          >
-            {busy ? "选择中..." : "浏览文件夹"}
-          </Button>
-
-          {cancelled && (
-            <Typography.Text type="secondary">
-              <InfoCircleOutlined style={{ marginRight: 4 }} />
-              未选择任何目录。
-            </Typography.Text>
+          {!hasSelection && (
+            <Button
+              type="primary"
+              icon={<FolderOutlined />}
+              onClick={handleSelect}
+              loading={busy}
+              size="large"
+              block
+              style={{ height: 48, fontSize: 15, borderRadius: 8 }}
+            >
+              {busy ? "选择中..." : "浏览文件夹"}
+            </Button>
           )}
 
-          {validation !== null && (
+          {hasSelection && (
             <Card
               size="small"
               style={{
@@ -111,11 +105,7 @@ export function WorkspacePicker({ onConfirm }: Props) {
                     {validation.path}
                   </Typography.Text>
                   {validation.issues.length === 0 && (
-                    <Tag
-                      color="success"
-                      icon={<CheckCircleFilled />}
-                      style={{ margin: 0 }}
-                    >
+                    <Tag color="success" icon={<CheckCircleFilled />} style={{ margin: 0 }}>
                       路径可用
                     </Tag>
                   )}
@@ -156,24 +146,24 @@ export function WorkspacePicker({ onConfirm }: Props) {
             </Card>
           )}
 
-          <Flex gap={12} style={{ width: "100%" }}>
-            <Button
-              type="primary"
-              size="large"
-              disabled={!canContinue}
-              data-testid="continue"
-              onClick={handleContinue}
-              block
-              style={{ borderRadius: 8 }}
-            >
-              确认并继续
-            </Button>
-            {validation !== null && (
-              <Button size="large" onClick={handleSelect} style={{ borderRadius: 8 }}>
+          {hasSelection && (
+            <Flex gap={12} style={{ width: "100%" }}>
+              <Button
+                type="primary"
+                size="large"
+                disabled={!canContinue}
+                data-testid="continue"
+                onClick={handleContinue}
+                block
+                style={{ borderRadius: 8 }}
+              >
+                确认并继续
+              </Button>
+              <Button size="large" onClick={handleSelect} loading={busy} style={{ borderRadius: 8 }}>
                 重新选择
               </Button>
-            )}
-          </Flex>
+            </Flex>
+          )}
         </Flex>
       </Card>
     </Flex>

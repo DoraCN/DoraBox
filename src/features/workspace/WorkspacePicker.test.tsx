@@ -49,10 +49,23 @@ const warningResult: PathValidation = {
 describe("WorkspacePicker", () => {
   beforeEach(() => callMock.mockReset());
 
-  it("shows browse button and folder icon", () => {
+  it("shows browse button when no selection", () => {
     renderWithAntd(<WorkspacePicker />);
     expect(screen.getByText("选择工作目录")).toBeInTheDocument();
     expect(screen.getByText("浏览文件夹")).toBeInTheDocument();
+  });
+
+  it("hides browse button after selection and shows path card", async () => {
+    callMock.mockImplementationOnce(() => Promise.resolve(validResult));
+    renderWithAntd(<WorkspacePicker />);
+    fireEvent.click(screen.getByText("浏览文件夹"));
+
+    await waitFor(() => {
+      expect(screen.getByText("路径可用")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("浏览文件夹")).not.toBeInTheDocument();
+    expect(screen.getByText("重新选择")).toBeInTheDocument();
+    expect(screen.getByTestId("continue")).toBeInTheDocument();
   });
 
   it("shows error status and disables continue when path has error", async () => {
@@ -77,24 +90,16 @@ describe("WorkspacePicker", () => {
     expect(screen.getByTestId("continue")).toBeEnabled();
   });
 
-  it("shows ok tag and enables continue when no issues", async () => {
+  it("restores previous selection when cancel during re-select", async () => {
     callMock.mockImplementationOnce(() => Promise.resolve(validResult));
     renderWithAntd(<WorkspacePicker />);
     fireEvent.click(screen.getByText("浏览文件夹"));
+    await waitFor(() => expect(screen.getByText("路径可用")).toBeInTheDocument());
 
+    callMock.mockImplementationOnce(() => Promise.resolve(null));
+    fireEvent.click(screen.getByText("重新选择"));
     await waitFor(() => {
       expect(screen.getByText("路径可用")).toBeInTheDocument();
-    });
-    expect(screen.getByTestId("continue")).toBeEnabled();
-  });
-
-  it("shows cancelled message when user cancels", async () => {
-    callMock.mockImplementationOnce(() => Promise.resolve(null));
-    renderWithAntd(<WorkspacePicker />);
-    fireEvent.click(screen.getByText("浏览文件夹"));
-
-    await waitFor(() => {
-      expect(screen.getByText("未选择任何目录。")).toBeInTheDocument();
     });
   });
 

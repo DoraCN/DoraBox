@@ -11,7 +11,8 @@ pub fn run() {
             commands::sample::start_sample_task,
             commands::workspace::select_workspace_dir,
             commands::workspace::validate_workspace_path_cmd,
-            commands::workspace::init_workspace_path
+            commands::workspace::init_workspace_path,
+            commands::workspace::get_last_workspace,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
