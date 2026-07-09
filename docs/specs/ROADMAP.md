@@ -42,6 +42,11 @@
 - **产出即验证**：一个贯穿三层的样例命令 + 单测跑通；前端能通过封装调用并渲染。
 - **依赖**：无
 
+#### F14 app-shell · 前端应用外壳
+- **映射**：跨特性 UI 基础设施
+- **内容**：Shell 布局（Rail + StatusBar + Terminal Dock）、react-router 路由、zustand 跨视图状态（workspace/env/UI）、门控（未就绪重定向）、主题（亮/暗 + dora 绿）。不填充业务视图。
+- **依赖**：F00
+
 ### P1 — 隔离脊柱（核心风险，先做）
 
 #### F01 workspace · 工作目录管理
@@ -168,15 +173,15 @@ F00
 | `docs/specs/F00-project-skeleton/spec.md` | ✅ 已审核通过 v1.2 |
 | `docs/specs/F00-project-skeleton/plan.md` | ✅ 已审核通过 v2 |
 | `docs/specs/F00-project-skeleton/tasks.md` | ✅ 已实现（T01–T11 全绿；自动化测试通过） |
-| `docs/specs/F01-workspace/spec.md`、`plan.md` | 🚧 切片 A 已定稿（目录选择 + 路径校验） |
-| `docs/specs/F01-workspace/`（切片 A 实现） | ✅ 已实现（core 校验 + dialog 选择 + 前端；测试全绿） |
+| `docs/specs/F14-app-shell/spec.md`、`plan.md` | ✅ 已审核通过 v1.0（待实现） |
+| `docs/specs/F01-workspace/spec.md`、`plan.md` → **切片 A** | ✅ 已实现（目录选择 + 路径校验；core+commands+前端 全绿） |
+| `docs/specs/F01-workspace/`（切片 B/C/D） | ⬜ 待启动（目录树初始化、状态/日志、记忆最近） |
 | `docs/specs/F04-python-env/spec.md` | ✅ 已审核通过 v2（多来源 base Python；Q2 版本号待实测） |
 | `docs/specs/F04-python-env/plan.md` | ✅ 已审核通过 v2 |
 | `docs/specs/F04-python-env/tasks.md` | ✅ 已产出（T01–T10） |
 | `docs/specs/F06-dora-provision/spec.md` | ✅ 已审核通过 v1.1 |
 | `docs/specs/F06-dora-provision/plan.md` | ✅ 已审核通过 v2（CLI sidecar 打包） |
 | `docs/specs/F06-dora-provision/tasks.md` | ✅ 已产出（T01–T08） |
-| `docs/specs/F01-*/` 三件套 | ⬜ 待启动 |
 
-**下一步**：F00/F04/F06 三件套均已定稿。可选：① 回 F00 **Implement**（骨架，按 tasks T01→T11）；② 编写 F01 spec（F04/F06 实现的前置依赖）。
+**下一步**：审核 F14 spec/plan，随后实现 F14 Shell 骨架（路由+门控+主题+布局）；之后按路线图继续 F01 剩余切片或 F04 实现。
 **待你实测项**：Python 锁定版本号（F04-Q2，需匹配 dora wheel 的 cpXY）、dora 预编译/wheel/sidecar 打包（F06b）、精简版 uv 下载在代理下的实际表现。
