@@ -1,19 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { ConfigProvider } from "antd";
 import { Shell } from "./Shell";
 
-describe("Shell", () => {
-  function renderShell() {
-    return render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Shell />
-      </MemoryRouter>,
-    );
-  }
+function renderWithAntd(ui: React.ReactNode) {
+  return render(<MemoryRouter initialEntries={["/"]}><ConfigProvider>{ui}</ConfigProvider></MemoryRouter>);
+}
 
+describe("Shell", () => {
   it("renders all 4 layout regions", () => {
-    renderShell();
+    renderWithAntd(<Shell />);
     expect(screen.getByTestId("shell")).toBeInTheDocument();
     expect(screen.getByTestId("rail")).toBeInTheDocument();
     expect(screen.getByTestId("status-bar")).toBeInTheDocument();

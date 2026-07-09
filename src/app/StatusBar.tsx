@@ -1,7 +1,11 @@
+import { Layout, Typography, Tag, Button } from "antd";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
 import { useUiStore } from "../store/uiStore";
 import { useResolvedTheme } from "../shared/theme/useTheme";
+
+const { Header } = Layout;
+const { Text } = Typography;
 
 export function StatusBar() {
   const path = useWorkspaceStore((s) => s.path);
@@ -10,58 +14,47 @@ export function StatusBar() {
   const setTheme = useUiStore((s) => s.setTheme);
   const resolved = useResolvedTheme();
 
-  function toggleTheme() {
-    setTheme(resolved === "dark" ? "light" : "dark");
-  }
-
   return (
-    <header
+    <Header
       data-testid="status-bar"
       style={{
         height: 40,
+        lineHeight: "40px",
         background: "var(--color-surface)",
         borderBottom: "1px solid var(--color-border)",
         display: "flex",
         alignItems: "center",
         padding: "0 12px",
         gap: 16,
-        fontSize: 13,
       }}
     >
-      <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <Text
+        ellipsis
+        style={{ flex: 1, fontSize: 13, color: "var(--color-text)" }}
+      >
         {path ?? "未选择工作目录"}
-      </span>
+      </Text>
 
-      <span data-testid="env-status" style={{ display: "flex", alignItems: "center", gap: 4 }}>
-        <span
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            background: ready ? "var(--color-accent)" : "var(--color-error)",
-            display: "inline-block",
-          }}
-        />
+      <Tag
+        color={ready ? "success" : "error"}
+        style={{ margin: 0, fontSize: 12 }}
+      >
         {ready ? "环境就绪" : "未就绪"}
-      </span>
+      </Tag>
 
-      {doraVersion && <span>dora {doraVersion}</span>}
+      {doraVersion && (
+        <Text style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>
+          dora {doraVersion}
+        </Text>
+      )}
 
-      <button
-        onClick={toggleTheme}
+      <Button
+        size="small"
+        onClick={() => setTheme(resolved === "dark" ? "light" : "dark")}
         data-testid="theme-toggle"
-        title="切换主题"
-        style={{
-          background: "none",
-          border: "1px solid var(--color-border)",
-          borderRadius: 4,
-          padding: "2px 8px",
-          fontSize: 13,
-          color: "var(--color-text)",
-        }}
       >
         {resolved === "dark" ? "☀️" : "🌙"}
-      </button>
-    </header>
+      </Button>
+    </Header>
   );
 }

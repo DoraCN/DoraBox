@@ -1,65 +1,34 @@
-import { NavLink, useLocation } from "react-router";
+import { useLocation } from "react-router";
+import { Menu } from "antd";
+import { useNavigate } from "react-router";
+import type { MenuProps } from "antd";
 
-interface NavItem {
-  icon: string;
-  label: string;
-  route: string;
-}
-
-const items: NavItem[] = [
-  { icon: "🏠", label: "概览", route: "/" },
-  { icon: "💻", label: "终端", route: "/terminal" },
-  { icon: "📚", label: "课程", route: "/course" },
-  { icon: "▶️", label: "运行", route: "/run" },
-  { icon: "🩺", label: "诊断", route: "/diagnostics" },
-  { icon: "🧹", label: "工具", route: "/tools" },
+const items: MenuProps["items"] = [
+  { key: "/", icon: <span>🏠</span>, label: "概览" },
+  { key: "/terminal", icon: <span>💻</span>, label: "终端" },
+  { key: "/course", icon: <span>📚</span>, label: "课程" },
+  { key: "/run", icon: <span>▶️</span>, label: "运行" },
+  { key: "/diagnostics", icon: <span>🩺</span>, label: "诊断" },
+  { key: "/tools", icon: <span>🧹</span>, label: "工具" },
 ];
 
 export function Rail() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
-    <nav
+    <Menu
       data-testid="rail"
+      mode="inline"
+      inlineCollapsed
+      selectedKeys={[location.pathname]}
+      onClick={({ key }) => navigate(key)}
+      items={items}
       style={{
-        width: 56,
-        background: "var(--color-surface)",
-        borderRight: "1px solid var(--color-border)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        paddingTop: 8,
-        gap: 4,
+        background: "transparent",
+        borderInlineEnd: "none",
+        marginTop: 4,
       }}
-    >
-      {items.map((item) => {
-        const isActive = location.pathname === item.route;
-        return (
-          <NavLink
-            key={item.route}
-            to={item.route}
-            data-testid={`nav-${item.route === "/" ? "dashboard" : item.route.slice(1)}`}
-            title={item.label}
-            style={{
-              width: 44,
-              height: 44,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: 8,
-              textDecoration: "none",
-              fontSize: 20,
-              background: isActive ? "var(--color-accent)" : "transparent",
-              color: isActive
-                ? "#ffffff"
-                : "var(--color-text-secondary)",
-              transition: "background 0.15s",
-            }}
-          >
-            {item.icon}
-          </NavLink>
-        );
-      })}
-    </nav>
+    />
   );
 }

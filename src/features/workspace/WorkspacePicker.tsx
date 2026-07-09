@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { Button, Alert, Typography, Space } from "antd";
 import { call } from "../../shared/ipc";
 import type { PathValidation } from "../../shared/types";
+
+const { Text, Paragraph } = Typography;
 
 interface Props {
   onConfirm?: (validation: PathValidation) => void;
@@ -37,51 +40,57 @@ export function WorkspacePicker({ onConfirm }: Props) {
   const canContinue = validation !== null && validation.ok;
 
   return (
-    <main>
-      <h1>选择工作目录</h1>
-      <p>请选择一个用于存放 DoraBox 隔离环境的空文件夹（建议纯英文、无空格路径）。</p>
+    <div style={{ maxWidth: 640, margin: "0 auto", padding: 40 }}>
+      <Typography.Title level={3}>选择工作目录</Typography.Title>
+      <Paragraph>
+        请选择一个用于存放 DoraBox 隔离环境的空文件夹（建议纯英文、无空格路径）。
+      </Paragraph>
 
-      <button onClick={handleSelect} disabled={busy}>
-        {busy ? "选择中..." : "选择工作目录"}
-      </button>
+      <Space direction="vertical" style={{ width: "100%" }}>
+        <Button type="primary" onClick={handleSelect} loading={busy} size="large">
+          选择工作目录
+        </Button>
 
-      {cancelled && <p role="status">未选择任何目录。</p>}
+        {cancelled && <Alert message="未选择任何目录。" type="info" showIcon />}
 
-      {validation !== null && (
-        <section>
-          <p>
-            已选择：<code>{validation.path}</code>
-          </p>
+        {validation !== null && (
+          <>
+            <Text code>{validation.path}</Text>
 
-          {validation.issues.length === 0 && (
-            <p role="status" data-severity="ok">
-              路径可用。
-            </p>
-          )}
+            {validation.issues.length === 0 && (
+              <Alert message="路径可用。" type="success" showIcon />
+            )}
 
-          <ul>
             {validation.issues.map((issue, i) => (
-              <li
+              <Alert
                 key={i}
+                message={issue.message}
+                type={issue.severity === "error" ? "error" : "warning"}
+                showIcon
                 role={issue.severity === "error" ? "alert" : "status"}
-                data-severity={issue.severity}
-              >
-                [{issue.severity === "error" ? "错误" : "警告"}] {issue.message}
-              </li>
+              />
             ))}
-          </ul>
 
-          {hasError && (
-            <p data-testid="blocked">
-              该路径存在阻断性问题，请重新选择一个合规目录。
-            </p>
-          )}
+            {hasError && (
+              <Alert
+                message="该路径存在阻断性问题，请重新选择一个合规目录。"
+                type="error"
+                showIcon
+                data-testid="blocked"
+              />
+            )}
 
-          <button disabled={!canContinue} data-testid="continue" onClick={handleContinue}>
-            继续
-          </button>
-        </section>
-      )}
-    </main>
+            <Button
+              type="primary"
+              disabled={!canContinue}
+              data-testid="continue"
+              onClick={handleContinue}
+            >
+              继续
+            </Button>
+          </>
+        )}
+      </Space>
+    </div>
   );
 }
