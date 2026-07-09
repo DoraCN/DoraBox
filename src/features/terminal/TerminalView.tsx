@@ -68,14 +68,17 @@ export function TerminalView({ id }: { id?: string }) {
         if (d) call("resize_terminal", { rows: d.rows, cols: d.cols });
         fit.fit();
         term.focus();
+        console.log("[terminal] started OK");
       })
       .catch((err: unknown) => {
         const msg = (err as { message?: string })?.message || "终端启动失败";
+        console.error("[terminal] start error:", msg);
         setError(msg);
         started.current = false;
       });
 
     const ul = onEvent<string>("terminal://data", (enc) => {
+      console.log("[terminal] data received, len:", enc.length);
       term.write(b64decode(enc));
     });
 

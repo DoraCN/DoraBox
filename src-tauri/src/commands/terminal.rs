@@ -55,8 +55,10 @@ pub async fn start_terminal(app: AppHandle, workspace_path: String) -> Result<()
         let mut buf = [0u8; 4096];
         while let Some(n) = get_terminal().and_then(|t| t.try_read(&mut buf)) {
             let encoded = BASE64.encode(&buf[..n]);
+            eprintln!("[terminal] read {} bytes, emitting", n);
             let _ = app_clone.emit("terminal://data", &encoded);
         }
+        eprintln!("[terminal] read loop ended");
     });
 
     Ok(())
