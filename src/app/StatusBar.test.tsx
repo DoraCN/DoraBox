@@ -17,16 +17,17 @@ describe("StatusBar", () => {
     useUiStore.setState({ theme: "light", terminalDockOpen: false });
   });
 
-  it("shows no directory and not ready by default", () => {
+  it("shows no directory by default", () => {
     renderWithAntd(<StatusBar />);
     expect(screen.getByText("未选择工作目录")).toBeInTheDocument();
     expect(screen.getByText("未就绪")).toBeInTheDocument();
   });
 
-  it("shows workspace path when set", () => {
-    useWorkspaceStore.setState({ path: "/users/dev/dorabox", hasWorkspace: true });
+  it("shows folder name not full path", () => {
+    useWorkspaceStore.setState({ path: "/Users/developer/my-project", hasWorkspace: true });
     renderWithAntd(<StatusBar />);
-    expect(screen.getByText("/users/dev/dorabox")).toBeInTheDocument();
+    expect(screen.getByText("my-project")).toBeInTheDocument();
+    expect(screen.queryByText("/Users/developer/my-project")).not.toBeInTheDocument();
   });
 
   it("shows ready and dora version when env is ready", () => {

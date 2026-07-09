@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Button, Typography, Tag, Card, Flex } from "antd";
+import { Button, Typography, Tag, Card, Flex, Tooltip } from "antd";
 import {
   FolderOpenOutlined,
   FolderOutlined,
@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 import { call } from "../../shared/ipc";
 import type { PathValidation } from "../../shared/types";
+import { folderName } from "../../shared/utils/path";
 
 interface Props {
   onConfirm?: (validation: PathValidation) => void;
@@ -101,9 +102,20 @@ export function WorkspacePicker({ onConfirm }: Props) {
               <Flex vertical gap={12}>
                 <Flex align="center" gap={8}>
                   <FolderOutlined style={{ color: "#1677ff" }} />
-                  <Typography.Text code style={{ flex: 1, fontSize: 13 }}>
-                    {validation.path}
-                  </Typography.Text>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <Typography.Text strong style={{ fontSize: 15, display: "block" }}>
+                      {folderName(validation.path)}
+                    </Typography.Text>
+                    <Tooltip title={validation.path}>
+                      <Typography.Text
+                        type="secondary"
+                        ellipsis
+                        style={{ fontSize: 12, display: "block" }}
+                      >
+                        {validation.path}
+                      </Typography.Text>
+                    </Tooltip>
+                  </div>
                   {validation.issues.length === 0 && (
                     <Tag color="success" icon={<CheckCircleFilled />} style={{ margin: 0 }}>
                       路径可用
@@ -159,7 +171,12 @@ export function WorkspacePicker({ onConfirm }: Props) {
               >
                 确认并继续
               </Button>
-              <Button size="large" onClick={handleSelect} loading={busy} style={{ borderRadius: 8 }}>
+              <Button
+                size="large"
+                onClick={handleSelect}
+                loading={busy}
+                style={{ borderRadius: 8 }}
+              >
                 重新选择
               </Button>
             </Flex>

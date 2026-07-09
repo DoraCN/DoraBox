@@ -1,8 +1,9 @@
-import { Layout, Typography, Tag, Button } from "antd";
+import { Layout, Typography, Tag, Button, Tooltip } from "antd";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
 import { useUiStore } from "../store/uiStore";
 import { useResolvedTheme } from "../shared/theme/useTheme";
+import { folderName } from "../shared/utils/path";
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -28,12 +29,14 @@ export function StatusBar() {
         gap: 16,
       }}
     >
-      <Text
-        ellipsis
-        style={{ flex: 1, fontSize: 13, color: "var(--color-text)" }}
-      >
-        {path ?? "未选择工作目录"}
-      </Text>
+      <Tooltip title={path ?? ""}>
+        <Text
+          ellipsis
+          style={{ flex: 1, fontSize: 13, color: "var(--color-text)" }}
+        >
+          {path ? folderName(path) : "未选择工作目录"}
+        </Text>
+      </Tooltip>
 
       <Tag
         color={ready ? "success" : "error"}

@@ -15,7 +15,7 @@ function renderWithAntd(ui: React.ReactNode) {
 }
 
 const validResult: PathValidation = {
-  path: "/users/dev/dorabox",
+  path: "/Users/dev/my-project",
   ok: true,
   issues: [],
 };
@@ -55,14 +55,15 @@ describe("WorkspacePicker", () => {
     expect(screen.getByText("浏览文件夹")).toBeInTheDocument();
   });
 
-  it("hides browse button after selection and shows path card", async () => {
+  it("shows folder name not full path after selection", async () => {
     callMock.mockImplementationOnce(() => Promise.resolve(validResult));
     renderWithAntd(<WorkspacePicker />);
     fireEvent.click(screen.getByText("浏览文件夹"));
 
     await waitFor(() => {
-      expect(screen.getByText("路径可用")).toBeInTheDocument();
+      expect(screen.getByText("my-project")).toBeInTheDocument();
     });
+    expect(screen.getByText("路径可用")).toBeInTheDocument();
     expect(screen.queryByText("浏览文件夹")).not.toBeInTheDocument();
     expect(screen.getByText("重新选择")).toBeInTheDocument();
     expect(screen.getByTestId("continue")).toBeInTheDocument();
@@ -94,12 +95,12 @@ describe("WorkspacePicker", () => {
     callMock.mockImplementationOnce(() => Promise.resolve(validResult));
     renderWithAntd(<WorkspacePicker />);
     fireEvent.click(screen.getByText("浏览文件夹"));
-    await waitFor(() => expect(screen.getByText("路径可用")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("my-project")).toBeInTheDocument());
 
     callMock.mockImplementationOnce(() => Promise.resolve(null));
     fireEvent.click(screen.getByText("重新选择"));
     await waitFor(() => {
-      expect(screen.getByText("路径可用")).toBeInTheDocument();
+      expect(screen.getByText("my-project")).toBeInTheDocument();
     });
   });
 
