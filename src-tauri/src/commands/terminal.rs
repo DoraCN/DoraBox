@@ -32,17 +32,20 @@ pub async fn start_terminal(app: AppHandle, workspace_path: String) -> Result<()
     let env_input = EnvInput {
         workspace_root: workspace_root.clone(),
         dora_cli_dir: None,
-        platform: if cfg!(windows) { Platform::Windows } else { Platform::Unix },
+        platform: if cfg!(windows) {
+            Platform::Windows
+        } else {
+            Platform::Unix
+        },
     };
     let env_map = build_env_map(&env_input);
 
-    let session = TerminalSession::spawn(&workspace_root, &env_map.vars).map_err(|e| {
-        ErrorPayload {
+    let session =
+        TerminalSession::spawn(&workspace_root, &env_map.vars).map_err(|e| ErrorPayload {
             code: "TERMINAL_SPAWN_FAILED".to_string(),
             message: format!("启动终端失败: {}", e),
             hint: Some("请检查系统 shell 是否可用。".to_string()),
-        }
-    })?;
+        })?;
 
     let _ = TERMINAL.set(session);
 

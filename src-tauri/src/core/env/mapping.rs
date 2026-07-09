@@ -54,6 +54,9 @@ pub fn build_env_map(input: &EnvInput) -> EnvMap {
 
     let mut vars = HashMap::new();
 
+    // 读取当前系统 PATH
+    let system_path = std::env::var("PATH").unwrap_or_default();
+
     vars.insert(
         "VIRTUAL_ENV".to_string(),
         venv_dir.to_string_lossy().to_string(),
@@ -110,7 +113,9 @@ pub fn build_env_map(input: &EnvInput) -> EnvMap {
     if let Some(dora_dir) = &input.dora_cli_dir {
         path_parts.push(dora_dir.to_string_lossy().to_string());
     }
-    path_parts.push("$PATH".to_string());
+    if !system_path.is_empty() {
+        path_parts.push(system_path);
+    }
     vars.insert("PATH".to_string(), path_parts.join(&sep.to_string()));
 
     EnvMap { vars }
@@ -214,10 +219,10 @@ mod tests {
     }
 
     #[test]
-    fn end_with_path_var() {
+    fn path_starts_with_venv() {
         let map = build_env_map(&unix_input());
         let path = map.vars.get("PATH").unwrap();
-        assert!(path.ends_with(":$PATH"));
+        assert!(path.starts_with("/users/dev/dorabox/python/venv/bin"));
     }
 
     #[test]
