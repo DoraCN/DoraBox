@@ -1,6 +1,6 @@
 import { Layout, Typography, Tag, Button, Tooltip } from "antd";
 import { FolderOpenOutlined } from "@ant-design/icons";
-import { openPath } from "@tauri-apps/plugin-opener";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
 import { useUiStore } from "../store/uiStore";
@@ -19,7 +19,7 @@ export function StatusBar() {
 
   function handleOpenFolder() {
     if (path) {
-      openPath(path);
+      revealItemInDir(path);
     }
   }
 

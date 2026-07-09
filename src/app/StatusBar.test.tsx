@@ -8,7 +8,7 @@ import { StatusBar } from "./StatusBar";
 
 const openMock = vi.fn();
 vi.mock("@tauri-apps/plugin-opener", () => ({
-  openPath: (...args: unknown[]) => openMock(...args),
+  revealItemInDir: (...args: unknown[]) => openMock(...args),
 }));
 
 function renderWithAntd(ui: React.ReactNode) {
