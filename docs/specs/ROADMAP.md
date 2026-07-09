@@ -167,7 +167,9 @@ F00
 | `docs/specs/ROADMAP.md` | ✅ 已审核通过（本文件） |
 | `docs/specs/F00-project-skeleton/spec.md` | ✅ 已审核通过 v1.2 |
 | `docs/specs/F00-project-skeleton/plan.md` | ✅ 已审核通过 v2 |
-| `docs/specs/F00-project-skeleton/tasks.md` | ✅ 已审核通过（T01–T11） |
+| `docs/specs/F00-project-skeleton/tasks.md` | ✅ 已实现（T01–T11 全绿；自动化测试通过） |
+| `docs/specs/F01-workspace/spec.md`、`plan.md` | 🚧 切片 A 已定稿（目录选择 + 路径校验） |
+| `docs/specs/F01-workspace/`（切片 A 实现） | ✅ 已实现（core 校验 + dialog 选择 + 前端；测试全绿） |
 | `docs/specs/F04-python-env/spec.md` | ✅ 已审核通过 v2（多来源 base Python；Q2 版本号待实测） |
 | `docs/specs/F04-python-env/plan.md` | ✅ 已审核通过 v2 |
 | `docs/specs/F04-python-env/tasks.md` | ✅ 已产出（T01–T10） |
