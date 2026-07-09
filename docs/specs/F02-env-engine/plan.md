@@ -53,7 +53,7 @@ pub struct EnvInput {
 | `MODELSCOPE_CACHE` | `{workspace_root}/models/modelscope` | 始终 |
 | `HF_HOME` | `{workspace_root}/models/hf` | 始终 |
 | `TMPDIR` / `TEMP`+`TMP` | `{workspace_root}/caches/tmp` | 始终 |
-| `PATH` | `{venv_bin_dir}:{dora_cli_dir}:$PATH` | venv 前置；dora CLI 可选 |
+| `PATH` | `{venv_bin_dir}:{dora_cli_dir}:{系统PATH}` | venv 前置；dora CLI 可选；`$PATH` 已替换为真实系统 PATH（`std::env::var("PATH")`）|
 
 ---
 
