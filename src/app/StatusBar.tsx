@@ -1,4 +1,5 @@
 import { Layout, Typography, Tag, Button, Tooltip } from "antd";
+import { openPath } from "@tauri-apps/plugin-opener";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
 import { useUiStore } from "../store/uiStore";
@@ -15,6 +16,12 @@ export function StatusBar() {
   const setTheme = useUiStore((s) => s.setTheme);
   const resolved = useResolvedTheme();
 
+  function handleOpenFolder() {
+    if (path) {
+      openPath(path);
+    }
+  }
+
   return (
     <Header
       data-testid="status-bar"
@@ -29,14 +36,27 @@ export function StatusBar() {
         gap: 16,
       }}
     >
-      <Tooltip title={path ?? ""}>
-        <Text
-          ellipsis
-          style={{ flex: 1, fontSize: 13, color: "var(--color-text)" }}
-        >
-          {path ? folderName(path) : "未选择工作目录"}
+      {path ? (
+        <Tooltip title={path}>
+          <Text
+            onClick={handleOpenFolder}
+            style={{
+              fontSize: 13,
+              color: "var(--color-link)",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {folderName(path)}
+          </Text>
+        </Tooltip>
+      ) : (
+        <Text style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>
+          未选择工作目录
         </Text>
-      </Tooltip>
+      )}
+
+      <div style={{ flex: 1 }} />
 
       <Tag
         color={ready ? "success" : "error"}

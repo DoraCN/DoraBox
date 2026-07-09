@@ -9,6 +9,7 @@
   --color-warning: #d69e2e;
   --color-border: #e0e0e0;
   --color-hover: #eeeeee;
+  --color-link: #1677ff;
   --rail-width: 56px;
   --status-bar-height: 40px;
   --dock-collapsed-height: 32px;
@@ -25,6 +26,7 @@
   --color-warning: #ecc94b;
   --color-border: #404040;
   --color-hover: #3a3a3a;
+  --color-link: #40a9ff;
 }
 
 *,

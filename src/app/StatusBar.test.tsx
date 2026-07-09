@@ -1,10 +1,15 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { ConfigProvider } from "antd";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
 import { useUiStore } from "../store/uiStore";
 import { StatusBar } from "./StatusBar";
+
+const openMock = vi.fn();
+vi.mock("@tauri-apps/plugin-opener", () => ({
+  openPath: (...args: unknown[]) => openMock(...args),
+}));
 
 function renderWithAntd(ui: React.ReactNode) {
   return render(<ConfigProvider>{ui}</ConfigProvider>);
@@ -28,6 +33,13 @@ describe("StatusBar", () => {
     renderWithAntd(<StatusBar />);
     expect(screen.getByText("my-project")).toBeInTheDocument();
     expect(screen.queryByText("/Users/developer/my-project")).not.toBeInTheDocument();
+  });
+
+  it("opens folder on click", () => {
+    useWorkspaceStore.setState({ path: "/Users/dev/dorabox", hasWorkspace: true });
+    renderWithAntd(<StatusBar />);
+    fireEvent.click(screen.getByText("dorabox"));
+    expect(openMock).toHaveBeenCalledWith("/Users/dev/dorabox");
   });
 
   it("shows ready and dora version when env is ready", () => {
