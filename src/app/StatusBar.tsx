@@ -1,4 +1,5 @@
 import { Layout, Typography, Tag, Button, Tooltip } from "antd";
+import { FolderOpenOutlined } from "@ant-design/icons";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { useWorkspaceStore } from "../store/workspaceStore";
 import { useEnvStore } from "../store/envStore";
@@ -38,17 +39,15 @@ export function StatusBar() {
     >
       {path ? (
         <Tooltip title={path}>
-          <Text
+          <Button
+            type="text"
+            icon={<FolderOpenOutlined />}
             onClick={handleOpenFolder}
-            style={{
-              fontSize: 13,
-              color: "var(--color-link)",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            size="small"
+            style={{ fontSize: 13, color: "var(--color-link)" }}
           >
             {folderName(path)}
-          </Text>
+          </Button>
         </Tooltip>
       ) : (
         <Text style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>
