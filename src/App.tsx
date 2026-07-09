@@ -4,9 +4,9 @@ import { AppRouter } from "./app/router";
 import { ConfigProvider, theme } from "antd";
 import { useResolvedTheme } from "./shared/theme/useTheme";
 
-const doraTheme = {
+const themeConfig = {
   token: {
-    colorPrimary: "#00d4aa",
+    colorPrimary: "#1677ff",
     borderRadius: 6,
   },
 };
@@ -16,7 +16,7 @@ function App() {
   const resolved = useResolvedTheme();
 
   return (
-    <ConfigProvider theme={{ ...doraTheme, algorithm: resolved === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm }}>
+    <ConfigProvider theme={{ ...themeConfig, algorithm: resolved === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm }}>
       <AppRouter />
     </ConfigProvider>
   );

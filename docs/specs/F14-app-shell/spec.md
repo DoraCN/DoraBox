@@ -74,7 +74,7 @@ F14 本身**不实现**终端的 pty 连接、不实现课程阅读器、不实�
 - **C1**：前端技术栈固定：React 19 + TypeScript + Vite 7 + Bun（F00）。
 - **C2**：路由用 `react-router`（Tauri 下用 `createHashRouter`，避免 History 模式在自定义协议下的问题）；状态管理用 `zustand`；组件自建放 `shared/ui`（已定选型）。保持相对路径导入，不引入 `@/` alias。
 - **C3**：布局约定：左侧 Rail（宽 56px）+ 剩余内容区 + 底部终端 Dock。
-- **C4**：主题 CSS 变量集在 `:root` 与 `[data-theme="dark"]` 下定义，dora 品牌绿（`#00D4AA`）为强调色。
+- **C4**：主题 CSS 变量集在 `:root` 与 `[data-theme="dark"]` 下定义，antd 标准蓝（`#1677ff`）为主色。
 - **C5**：所有视图占位页标 Fxx 特性归属，便于后续填充时定位。
 - **C6**（测试豁免，参照 F00 §5 N1）：6 个纯静态占位视图与纯展示型 `shared/ui` 基础组件不单列组件测试，其渲染由 Shell/router 测试间接覆盖；含逻辑编排的组件（Shell/Rail/StatusBar/TerminalDock/guards/OnboardingPage/主题）须测。
 
