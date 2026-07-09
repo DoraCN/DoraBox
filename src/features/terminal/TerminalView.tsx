@@ -69,9 +69,10 @@ export function TerminalView({ id }: { id?: string }) {
         fit.fit();
         term.focus();
       })
-      .catch((err) => {
-        setError(err?.message || "终端启动失败");
-        term.dispose();
+      .catch((err: unknown) => {
+        const msg = (err as { message?: string })?.message || "终端启动失败";
+        setError(msg);
+        started.current = false;
       });
 
     const ul = onEvent<string>("terminal://data", (enc) => {
@@ -91,7 +92,7 @@ export function TerminalView({ id }: { id?: string }) {
 
   if (error) {
     return (
-      <div style={{ padding: 24 }}>
+      <div style={{ padding: 24, background: "#1e1e1e", height: "100%", color: "#d4d4d4" }}>
         <Alert message={error} type="error" showIcon />
       </div>
     );
@@ -99,7 +100,7 @@ export function TerminalView({ id }: { id?: string }) {
 
   if (!ws) {
     return (
-      <div style={{ padding: 24 }}>
+      <div style={{ padding: 24, background: "#1e1e1e", height: "100%", color: "#d4d4d4" }}>
         <Alert message="请先选择工作目录" type="info" showIcon />
       </div>
     );
@@ -110,7 +111,7 @@ export function TerminalView({ id }: { id?: string }) {
       id={id}
       ref={ref}
       tabIndex={0}
-      style={{ width: "100%", height: "100%", outline: "none" }}
+      style={{ width: "100%", height: "100%", background: "#1e1e1e", outline: "none" }}
     />
   );
 }
