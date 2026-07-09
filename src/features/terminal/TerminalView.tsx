@@ -3,7 +3,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { Alert } from "antd";
 import "@xterm/xterm/css/xterm.css";
-import { call } from "../../shared/ipc";
+import { call, onEvent } from "../../shared/ipc";
 import { useWorkspaceStore } from "../../store/workspaceStore";
 
 function b64encode(data: Uint8Array): string {
@@ -60,45 +60,29 @@ export function TerminalView({ id }: { id?: string }) {
     ro.observe(ref.current);
     fit.fit();
 
-    const dims = fit.proposeDimensions();
-
-    // 启动后端终端
     call("start_terminal", { workspacePath: ws })
       .then(() => {
-        if (dims) {
-          call("resize_terminal", { rows: dims.rows, cols: dims.cols });
-        }
         fit.fit();
         term.focus();
+        const d = fit.proposeDimensions();
+        if (d) call("resize_terminal", { rows: d.rows, cols: d.cols });
       })
       .catch((err: unknown) => {
-        const msg = (err as { message?: string })?.message || "终端启动失败";
-        setError(msg);
+        setError((err as { message?: string })?.message || "终端启动失败");
         started.current = false;
-        return;
       });
 
-    // 轮询读取后端输出
-    let running = true;
-    async function poll() {
-      while (running) {
-        const b64 = await call<string>("read_terminal_output");
-        if (b64) {
-          term.write(b64decode(b64));
-        }
-        await new Promise((r) => setTimeout(r, 50));
-      }
-    }
-    poll();
+    const ul = onEvent<string>("terminal://data", (enc) => {
+      term.write(b64decode(enc));
+    });
 
-    // 发送 keystrokes
     term.onData((input) => {
       call("write_terminal", { data: b64encode(new TextEncoder().encode(input)) }).catch(() => {});
     });
 
     return () => {
-      running = false;
       ro.disconnect();
+      ul.then((fn) => fn());
       term.dispose();
     };
   }, [ws]);

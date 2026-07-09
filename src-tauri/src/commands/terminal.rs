@@ -1,31 +1,24 @@
 //! 终端命令（F03，Tauri IO 边界）。
 //!
-//! 数据流：后端把 PTY 输出采集到全局缓冲区，前端轮询 `read_terminal_output` 读取。
-//! 避免事件系统可能存在的延迟/兼容问题。
+//! 数据流：PTY 输出经后台线程读取，base64 编码后通过 terminal://data 事件推送前端。
 
 use crate::core::env::{build_env_map, EnvInput, Platform};
 use crate::core::error::ErrorPayload;
 use crate::infra::terminal::TerminalSession;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::OnceLock;
+use tauri::{AppHandle, Emitter};
 
 static TERMINAL: OnceLock<TerminalSession> = OnceLock::new();
-/// 环形缓冲区：PTY 输出写入此缓冲，前端轮询读取。
-static OUTPUT_BUF: OnceLock<Mutex<Vec<u8>>> = OnceLock::new();
 
 fn get_terminal() -> Option<&'static TerminalSession> {
     TERMINAL.get()
 }
 
-fn get_output_buf() -> &'static Mutex<Vec<u8>> {
-    OUTPUT_BUF.get_or_init(|| Mutex::new(Vec::with_capacity(65536)))
-}
-
-/// 启动终端：创建 PTY + spawn shell，读循环采集到 OUTPUT_BUF。
+/// 启动终端：创建 PTY + spawn shell，读循环发射 terminal://data 事件。
 #[tauri::command]
-pub async fn start_terminal(workspace_path: String) -> Result<(), ErrorPayload> {
+pub async fn start_terminal(app: AppHandle, workspace_path: String) -> Result<(), ErrorPayload> {
     if get_terminal().is_some() {
         return Ok(());
     }
@@ -34,45 +27,33 @@ pub async fn start_terminal(workspace_path: String) -> Result<(), ErrorPayload> 
     let env_input = EnvInput {
         workspace_root: workspace_root.clone(),
         dora_cli_dir: None,
-        platform: if cfg!(windows) { Platform::Windows } else { Platform::Unix },
+        platform: if cfg!(windows) {
+            Platform::Windows
+        } else {
+            Platform::Unix
+        },
     };
     let env_map = build_env_map(&env_input);
 
-    let session = TerminalSession::spawn(&workspace_root, &env_map.vars).map_err(|e| {
-        ErrorPayload {
+    let session =
+        TerminalSession::spawn(&workspace_root, &env_map.vars).map_err(|e| ErrorPayload {
             code: "TERMINAL_SPAWN_FAILED".to_string(),
             message: format!("启动终端失败: {}", e),
             hint: Some("请检查系统 shell 是否可用。".to_string()),
-        }
-    })?;
+        })?;
 
     let _ = TERMINAL.set(session);
-    let _ = OUTPUT_BUF.set(Mutex::new(Vec::with_capacity(65536)));
 
-    // 读循环：PTY 输出 → 全局缓冲区
+    let app_clone = app.clone();
     std::thread::spawn(move || {
         let mut buf = [0u8; 4096];
         while let Some(n) = get_terminal().and_then(|t| t.try_read(&mut buf)) {
-            if let Ok(mut locked) = get_output_buf().lock() {
-                locked.extend_from_slice(&buf[..n]);
-            }
+            let encoded = BASE64.encode(&buf[..n]);
+            let _ = app_clone.emit("terminal://data", &encoded);
         }
-        eprintln!("[terminal] read loop ended");
     });
 
     Ok(())
-}
-
-/// 读取终端输出缓冲区（前端每 50ms 轮询）。
-#[tauri::command]
-pub fn read_terminal_output() -> String {
-    let mut locked = get_output_buf().lock().unwrap();
-    if locked.is_empty() {
-        return String::new();
-    }
-    let encoded = BASE64.encode(&*locked);
-    locked.clear();
-    encoded
 }
 
 /// 写入 keystrokes 到 PTY。

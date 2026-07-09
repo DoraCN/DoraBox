@@ -9,12 +9,19 @@ use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-/// PTY 会话句柄（全局单例，供命令层读写）。
+/// scrollback 缓冲上限（字节）。超出后从头丢弃，保留最近输出。
+const SCROLLBACK_LIMIT: usize = 256 * 1024;
+
+/// PTY 会话句柄（供命令层读写）。
+///
+/// 内含 scrollback 缓冲：读循环把 PTY 输出既 emit 又追加进缓冲，
+/// 前端 attach 时先拉取快照回放，再订阅增量，避免输出丢失与重挂载空白。
 pub struct TerminalSession {
     pub master: Mutex<Box<dyn MasterPty + Send>>,
     pub writer: Mutex<Box<dyn Write + Send>>,
     pub reader: Mutex<Box<dyn Read + Send>>,
     pub child_pid: Mutex<Option<u32>>,
+    scrollback: Mutex<Vec<u8>>,
 }
 
 impl TerminalSession {
@@ -52,6 +59,7 @@ impl TerminalSession {
             writer: Mutex::new(writer),
             reader: Mutex::new(reader),
             child_pid: Mutex::new(child_pid),
+            scrollback: Mutex::new(Vec::new()),
         })
     }
 
@@ -62,6 +70,21 @@ impl TerminalSession {
             Ok(0) | Err(_) => None,
             Ok(n) => Some(n),
         }
+    }
+
+    /// 把输出追加进 scrollback 缓冲（读循环每次读到数据后调用）。
+    pub fn append_scrollback(&self, data: &[u8]) {
+        let mut sb = self.scrollback.lock().unwrap();
+        sb.extend_from_slice(data);
+        if sb.len() > SCROLLBACK_LIMIT {
+            let overflow = sb.len() - SCROLLBACK_LIMIT;
+            sb.drain(0..overflow);
+        }
+    }
+
+    /// 返回 scrollback 快照（前端 attach 时回放）。
+    pub fn snapshot(&self) -> Vec<u8> {
+        self.scrollback.lock().unwrap().clone()
     }
 
     /// 写 keystrokes 到 PTY。
