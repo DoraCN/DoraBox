@@ -3,7 +3,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { Alert } from "antd";
 import "@xterm/xterm/css/xterm.css";
-import { call, onEvent } from "../../shared/ipc";
+import { call } from "../../shared/ipc";
 import { useWorkspaceStore } from "../../store/workspaceStore";
 
 function b64encode(data: Uint8Array): string {
@@ -25,10 +25,10 @@ function b64decode(s: string): Uint8Array {
   const pad = s.padEnd(Math.ceil(s.length / 4) * 4, "=");
   const o: number[] = [];
   for (let i = 0; i < pad.length; i += 4) {
-    const a = l[pad[i]] ?? 0, b = l[pad[i + 1]] ?? 0, c = l[pad[i + 2]] ?? 0, d = l[pad[i + 3]] ?? 0;
+    const a = l[pad[i]] ?? 0, b = l[pad[i + 1]] ?? 0, cc = l[pad[i + 2]] ?? 0, d = l[pad[i + 3]] ?? 0;
     o.push((a << 2) | (b >> 4));
-    if (pad[i + 2] !== "=") o.push(((b & 15) << 4) | (c >> 2));
-    if (pad[i + 3] !== "=") o.push(((c & 3) << 6) | d);
+    if (pad[i + 2] !== "=") o.push(((b & 15) << 4) | (cc >> 2));
+    if (pad[i + 3] !== "=") o.push(((cc & 3) << 6) | d);
   }
   return new Uint8Array(o);
 }
@@ -58,37 +58,47 @@ export function TerminalView({ id }: { id?: string }) {
 
     const ro = new ResizeObserver(() => fit.fit());
     ro.observe(ref.current);
-
-    // 先 resize 再启动（确保 PTY 尺寸立即正确）
     fit.fit();
-    const d = fit.proposeDimensions();
 
+    const dims = fit.proposeDimensions();
+
+    // 启动后端终端
     call("start_terminal", { workspacePath: ws })
       .then(() => {
-        if (d) call("resize_terminal", { rows: d.rows, cols: d.cols });
+        if (dims) {
+          call("resize_terminal", { rows: dims.rows, cols: dims.cols });
+        }
         fit.fit();
         term.focus();
-        console.log("[terminal] started OK");
       })
       .catch((err: unknown) => {
         const msg = (err as { message?: string })?.message || "终端启动失败";
-        console.error("[terminal] start error:", msg);
         setError(msg);
         started.current = false;
+        return;
       });
 
-    const ul = onEvent<string>("terminal://data", (enc) => {
-      console.log("[terminal] data received, len:", enc.length);
-      term.write(b64decode(enc));
-    });
+    // 轮询读取后端输出
+    let running = true;
+    async function poll() {
+      while (running) {
+        const b64 = await call<string>("read_terminal_output");
+        if (b64) {
+          term.write(b64decode(b64));
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    }
+    poll();
 
+    // 发送 keystrokes
     term.onData((input) => {
       call("write_terminal", { data: b64encode(new TextEncoder().encode(input)) }).catch(() => {});
     });
 
     return () => {
+      running = false;
       ro.disconnect();
-      ul.then((fn) => fn());
       term.dispose();
     };
   }, [ws]);

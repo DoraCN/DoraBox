@@ -17,6 +17,7 @@ pub fn run() {
             commands::terminal::start_terminal,
             commands::terminal::write_terminal,
             commands::terminal::resize_terminal,
+            commands::terminal::read_terminal_output,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
