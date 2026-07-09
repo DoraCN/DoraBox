@@ -1,7 +1,7 @@
 //! 文件系统操作适配层（constitution §2）。
-//!
-//! `FsOps` trait 抽象所有与 Tauri 无关的 fs 副作用，供 core 编排注入。
-//! 真实实现用 `std::fs` 与平台 API；mock 实现用于单测。
+//! FsOps 见本模块；终端 PTY 见 `terminal` 模块。
+
+pub mod terminal;
 
 use std::path::Path;
 

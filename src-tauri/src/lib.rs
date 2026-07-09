@@ -14,6 +14,9 @@ pub fn run() {
             commands::workspace::validate_workspace_path_cmd,
             commands::workspace::init_workspace_path,
             commands::workspace::get_last_workspace,
+            commands::terminal::start_terminal,
+            commands::terminal::write_terminal,
+            commands::terminal::resize_terminal,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

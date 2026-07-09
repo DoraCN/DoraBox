@@ -25,4 +25,5 @@ thiserror = "2"
 tauri-plugin-dialog = "2.7.1"
 tauri-plugin-store = "2.4.3"
 tauri-plugin-opener = "2.5.4"
+portable-pty = "0.9.0"
 

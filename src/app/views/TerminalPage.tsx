@@ -1,3 +1,9 @@
+import { TerminalView } from "../../features/terminal/TerminalView";
+
 export function TerminalPage() {
-  return <p>💻 终端 — F03 待实现</p>;
+  return (
+    <div style={{ width: "100%", height: "100%" }}>
+      <TerminalView id="terminal-full-instance" />
+    </div>
+  );
 }
