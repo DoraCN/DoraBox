@@ -89,4 +89,36 @@ describe("WorkspacePicker", () => {
       expect(screen.getByText("未选择任何目录。")).toBeInTheDocument(),
     );
   });
+
+  it("calls onConfirm when ok path continues", async () => {
+    const onConfirm = vi.fn();
+    const result: PathValidation = {
+      path: "/users/dev/dorabox",
+      ok: true,
+      issues: [],
+    };
+    callMock.mockImplementationOnce(() => Promise.resolve(result));
+
+    render(<WorkspacePicker onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("button", { name: "选择工作目录" }));
+    await waitFor(() => expect(screen.getByTestId("continue")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("continue"));
+    expect(onConfirm).toHaveBeenCalledWith(result);
+  });
+
+  it("does not call onConfirm when path has errors", async () => {
+    const onConfirm = vi.fn();
+    const result: PathValidation = {
+      path: "/users/my dorabox",
+      ok: false,
+      issues: [{ kind: "whitespace", severity: "error", message: "含有空格", segment: "my dorabox" }],
+    };
+    callMock.mockImplementationOnce(() => Promise.resolve(result));
+
+    render(<WorkspacePicker onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("button", { name: "选择工作目录" }));
+    await waitFor(() => expect(screen.getByTestId("continue")).toBeDisabled());
+    fireEvent.click(screen.getByTestId("continue"));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
 });

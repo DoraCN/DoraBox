@@ -2,7 +2,11 @@ import { useState } from "react";
 import { call } from "../../shared/ipc";
 import type { PathValidation } from "../../shared/types";
 
-export function WorkspacePicker() {
+interface Props {
+  onConfirm?: (validation: PathValidation) => void;
+}
+
+export function WorkspacePicker({ onConfirm }: Props) {
   const [validation, setValidation] = useState<PathValidation | null>(null);
   const [cancelled, setCancelled] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,6 +24,12 @@ export function WorkspacePicker() {
       }
     } finally {
       setBusy(false);
+    }
+  }
+
+  function handleContinue() {
+    if (validation !== null && validation.ok) {
+      onConfirm?.(validation);
     }
   }
 
@@ -67,7 +77,7 @@ export function WorkspacePicker() {
             </p>
           )}
 
-          <button disabled={!canContinue} data-testid="continue">
+          <button disabled={!canContinue} data-testid="continue" onClick={handleContinue}>
             继续
           </button>
         </section>

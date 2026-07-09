@@ -1,7 +1,10 @@
-import { WorkspacePicker } from "./features/workspace/WorkspacePicker";
+import "./shared/theme/theme.css";
+import { useTheme } from "./shared/theme/useTheme";
+import { AppRouter } from "./app/router";
 
 function App() {
-  return <WorkspacePicker />;
+  useTheme();
+  return <AppRouter />;
 }
 
 export default App;
