@@ -45,6 +45,7 @@ infra traits（与 Tauri 无关）
    - FsProbe         ：探测 runtime/venv 是否已存在、可执行探测
    - Clock/Ids（可选）：耗时统计
    - AppResources    ：解析 app 内 uv 二进制路径（真实现用 Tauri resolve_resource，放 commands 侧注入）
+     **（已废弃：最终设计改为 commands 直接把解析好的 `uv_bin: PathBuf` 注入 ctx，无需此 trait；故 tasks 不建 AppResources，见 §3.4 与 tasks T05）**
 ```
 
 要点：

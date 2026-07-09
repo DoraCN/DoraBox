@@ -15,7 +15,7 @@
 ## 工作方式
 
 - 用户启动时**显式选择一个工作目录**，Python 环境、依赖、模型、课程代码、缓存全部集中于此；**dora CLI/wheel 随 app 分发、不在工作目录**（产物与环境分置）。
-- 环境变量（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`PATH` 等）仅在**内置终端会话内进程级注入**，退出即失效。
+- 环境变量（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`TMPDIR`/`PATH` 等）仅在**内置终端会话内进程级注入**，退出即失效。
 - 内置终端为唯一官方路径：打开即处于隔离环境，`dora`、`python`、`pip` 均可直接调用（纯 Python 教程，不提供/不需要 `cargo`）。
 
 产品完整规格见 [`docs/00-project.md`](docs/00-project.md)。
@@ -89,4 +89,4 @@ cargo test             # 后端测试（在 src-tauri/ 下执行）
 
 ## 当前状态
 
-地基阶段（P0）。`constitution.md` 与 `docs/specs/ROADMAP.md` 已定稿，特性 **F00（后端骨架与 IPC 约定）** 的 spec / plan / tasks 已通过审核，进入实现。
+地基阶段（P0）。`constitution.md` 与 `docs/specs/ROADMAP.md` 已定稿；**F00（后端骨架与 IPC 约定）、F04（Python 环境安装）、F06（dora 预置）** 三件套（spec/plan/tasks）均已通过审核，F00 待进入实现。详见 [`ROADMAP §5 进度表`](docs/specs/ROADMAP.md)。

@@ -16,7 +16,7 @@
 2. **零系统污染**：绝不写入或修改系统级位置——系统 Python、系统 `PATH`、shell 配置文件（`.zshrc`/`.bashrc`/`.profile` 等）、Windows 注册表、`/etc` 或用户级 `~/.config`（DoraBox 自身少量应用配置除外，见 §3）。魔盒 app 通过标准安装/卸载,不改系统环境。
 3. **产物与环境分置**：**不可变产物**（dora CLI + dora wheel）随魔盒 app 安装包分发、装在系统 app 位置；**可变环境**（Python venv、课程代码、模型、缓存）落在**用户显式选择的工作目录**内。彻底移除 = 卸载 app（移除产物）+ 删工作目录（移除环境）。注意：从系统直接卸载 app **不会**自动删工作目录（其路径由用户选定、记于应用配置），需用户在魔盒内"彻底清理"或按提示手动删除；两者均不触碰系统级位置。
 4. **工作目录由用户显式选择**：不预设、不硬编码任何默认工作路径。
-5. **环境变量仅进程级注入**：所有 env（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`TMPDIR`/`PATH` 等）只注入到由 DoraBox 拉起的子进程/内置终端会话，进程退出即失效，绝不落盘到用户 shell 配置。
+5. **环境变量仅进程级注入**：所有 env（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`UV_PYTHON_INSTALL_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`TMPDIR`/`PATH` 等）只注入到由 DoraBox 拉起的子进程/内置终端会话，进程退出即失效，绝不落盘到用户 shell 配置。
 6. **版本锁定（保证可复现）**：① dora 锁定到 commit `25bac6b3e5ed7435f49bd494e0ff4ef81ee0a674`（来源 `https://atomgit.com/dora-rs/dora`），由作者据此预编译 CLI 与 wheel；② 内置 Python 版本锁定（wheel 的 ABI 依赖它）。锁定信息记于 `.dorabox/config.json` 与 app 版本。学生端得到的 CLI/wheel 版本一致（同一 app 版本 = 同一 dora）。变更锁定值须走 spec + 重新出包。
 7. **国内镜像默认开启**：pip（清华 TUNA）、模型（ModelScope 优先，hf-mirror 回退）。对学生透明、免配置。（dora 本身已内置于 app，无需下载源码/crates。）
 8. **面向零基础学生**：默认路径必须"打开即用"，错误信息用中文、给可执行的修复建议。

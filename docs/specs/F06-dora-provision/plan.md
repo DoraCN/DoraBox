@@ -68,6 +68,7 @@ infra traits
    - CommandRunner ：跑 venv 内 pip / dora / python（复用 F04 的 trait）
    - FsProbe       ：wheel 是否存在、dora 是否已装（复用 F04）
    - AppResources  ：解析 app 内 CLI/wheel 路径（真实现 = Tauri，放 commands 注入）
+     **（已废弃：最终设计改为 commands 直接把解析好的 `dora_cli_path`/`dora_wheel_path: PathBuf` 注入 ctx，无需此 trait；故 tasks 不新建 infra，见 §4.4 与 tasks T05）**
 ```
 
 - 复用 F00（`AppError`/`ErrorPayload`/`ProgressReporter`）、F01（state/log/paths）、F04（`CommandRunner`/`FsProbe` trait + venv 路径）。

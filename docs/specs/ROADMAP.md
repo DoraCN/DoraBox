@@ -55,7 +55,7 @@
 
 #### F02 env-engine · 环境隔离引擎
 - **映射**：功能模块 §2 + 环境变量映射表 §4.3
-- **内容**：`core` 中实现 env 映射（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`TMPDIR`/`PATH`）纯函数；`PATH` 前置 venv 可执行目录 + dora CLI 所在目录（app 内，按平台解析）；平台分支（分隔符/`bin` vs `Scripts`）；子进程隔离 env 拼装。**纯逻辑，单测重点覆盖**。
+- **内容**：`core` 中实现 env 映射（`VIRTUAL_ENV`/`PIP_CACHE_DIR`/`UV_CACHE_DIR`/`UV_PYTHON_INSTALL_DIR`/`PIP_CONFIG_FILE`/`MODELSCOPE_CACHE`/`HF_HOME`/`TMPDIR`/`PATH`）纯函数；`PATH` 前置 venv 可执行目录 + dora CLI 所在目录（app 内，按平台解析）；平台分支（分隔符/`bin` vs `Scripts`）；子进程隔离 env 拼装。**纯逻辑，单测重点覆盖**。
 - **依赖**：F01
 
 #### F03 terminal · 内置终端

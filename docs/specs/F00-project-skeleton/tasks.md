@@ -114,6 +114,7 @@ T01(依赖清理+三层空壳) ─┬─ T02(core/error) ─┐
   - `features/skeleton/SkeletonPanel.tsx`：输入框 + "规范化"按钮（`call('normalize_path_cmd')`，显示结果/错误 message+hint）；"运行样例任务"按钮（`call('start_sample_task')` + `useEffect` 订阅 `skeleton://progress` 更新进度，cleanup 取消订阅）。
   - `App.tsx`：精简为渲染 `<SkeletonPanel/>`，移除 logo/greet 模板。
   - **待清理清单（D4）**：`src/App.css`（模板样式，删或清空）、`src/assets/react.svg`、`src/assets/`（若空则删）、`public/tauri.svg`、`public/vite.svg`；一并删除对它们的所有 `import`/引用。
+  - **`index.html` 模板残留（D6）**：移除/替换 `<link rel="icon" href="/vite.svg">`（删除 `public/vite.svg` 后该引用会 404），标题 `<title>Tauri + React + Typescript</title>` 改为 `dora-box`（清除官方模板痕迹）。
 - **完成标准**：`bun run build`（`tsc && vite build`）成功。**注意 `tsconfig` 已开 `noUnusedLocals`/`noUnusedParameters`，任何残留未用 import / 未用变量都会使 `tsc` 直接报错**（D4）；须零 TS 报错、无悬挂资源引用。
 - **覆盖**：SM1、SM2、AC2、NG2/NG3。
 
@@ -150,5 +151,5 @@ T01(依赖清理+三层空壳) ─┬─ T02(core/error) ─┐
 | `src-tauri/src/commands/{mod,reporter,sample}.rs` | T06 |
 | `src-tauri/tests/{architecture,no_pollution}.rs` | T07 |
 | `src/shared/{types,ipc}/**` | T09 |
-| `src/features/skeleton/SkeletonPanel.tsx`、`src/App.tsx` | T10 |
+| `src/features/skeleton/SkeletonPanel.tsx`、`src/App.tsx`、`index.html` | T10 |
 | `vite.config.ts`、`src/test/setup.ts` | T08 |
