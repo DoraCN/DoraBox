@@ -7,108 +7,91 @@ import { useWorkspaceStore } from "../../store/workspaceStore";
 
 function b64encode(data: Uint8Array): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  let result = "";
+  let r = "";
   for (let i = 0; i < data.length; i += 3) {
-    const b0 = data[i];
-    const b1 = i + 1 < data.length ? data[i + 1] : 0;
-    const b2 = i + 2 < data.length ? data[i + 2] : 0;
-    result += chars[b0 >> 2];
-    result += chars[((b0 & 3) << 4) | (b1 >> 4)];
-    result += i + 1 < data.length ? chars[((b1 & 15) << 2) | (b2 >> 6)] : "=";
-    result += i + 2 < data.length ? chars[b2 & 63] : "=";
+    r += chars[data[i] >> 2];
+    r += chars[((data[i] & 3) << 4) | (data[i + 1] >> 4)];
+    r += i + 1 < data.length ? chars[((data[i + 1] & 15) << 2) | (data[i + 2] >> 6)] : "=";
+    r += i + 2 < data.length ? chars[data[i + 2] & 63] : "=";
   }
-  return result;
+  return r;
 }
 
-function b64decode(str: string): Uint8Array {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const lookup: Record<string, number> = {};
-  for (let i = 0; i < chars.length; i++) lookup[chars[i]] = i;
+function b64decode(s: string): Uint8Array {
+  const p =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const l: Record<string, number> = {};
+  for (let i = 0; i < p.length; i++) l[p[i]] = i;
 
-  const padded = str.padEnd(Math.ceil(str.length / 4) * 4, "=");
-  const out: number[] = [];
-  for (let i = 0; i < padded.length; i += 4) {
-    if (padded[i + 1] === undefined) break;
-    const c0 = lookup[padded[i]] ?? 0;
-    const c1 = lookup[padded[i + 1]] ?? 0;
-    const c2 = lookup[padded[i + 2]] ?? 0;
-    const c3 = lookup[padded[i + 3]] ?? 0;
-    out.push((c0 << 2) | (c1 >> 4));
-    if (padded[i + 2] !== "=") out.push(((c1 & 15) << 4) | (c2 >> 2));
-    if (padded[i + 3] !== "=") out.push(((c2 & 3) << 6) | c3);
+  const pad = s.padEnd(Math.ceil(s.length / 4) * 4, "=");
+  const o: number[] = [];
+  for (let i = 0; i < pad.length; i += 4) {
+    const a = l[pad[i]] ?? 0;
+    const b = l[pad[i + 1]] ?? 0;
+    const c = l[pad[i + 2]] ?? 0;
+    const d = l[pad[i + 3]] ?? 0;
+    o.push((a << 2) | (b >> 4));
+    if (pad[i + 2] !== "=") o.push(((b & 15) << 4) | (c >> 2));
+    if (pad[i + 3] !== "=") o.push(((c & 3) << 6) | d);
   }
-  return new Uint8Array(out);
+  return new Uint8Array(o);
 }
 
-interface Props {
-  id?: string;
-}
-
-export function TerminalView({ id }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const termRef = useRef<Terminal | null>(null);
-  const fitRef = useRef<FitAddon | null>(null);
-  const startedRef = useRef(false);
-  const workspacePath = useWorkspaceStore((s) => s.path);
+export function TerminalView({ id }: { id?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  const ws = useWorkspaceStore((s) => s.path);
 
   useEffect(() => {
-    if (startedRef.current || !containerRef.current || !workspacePath) return;
-    startedRef.current = true;
+    if (started.current || !ref.current || !ws) return;
+    started.current = true;
 
     const term = new Terminal({
       cursorBlink: true,
       fontSize: 13,
       fontFamily: "'SF Mono', 'Fira Code', Menlo, Consolas, monospace",
-      theme: {
-        background: "#1a1a1a",
-        foreground: "#e0e0e0",
-        cursor: "#e0e0e0",
-      },
+      theme: { background: "#1a1a1a", foreground: "#e0e0e0", cursor: "#e0e0e0" },
     });
 
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(containerRef.current);
+    const fit = new FitAddon();
+    term.loadAddon(fit);
+    term.open(ref.current);
 
-    fitAddon.fit();
-    const resizeObserver = new ResizeObserver(() => fitAddon.fit());
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
-    }
+    // 自动聚焦终端，点击容器也聚焦
+    term.focus();
+    ref.current.addEventListener("click", () => term.focus());
 
-    termRef.current = term;
-    fitRef.current = fitAddon;
+    const ro = new ResizeObserver(() => fit.fit());
+    ro.observe(ref.current);
 
-    call("start_terminal", { workspacePath }).then(() => {
-      fitAddon.fit();
-      const dims = fitAddon.proposeDimensions();
-      if (dims) {
-        call("resize_terminal", { rows: dims.rows, cols: dims.cols });
-      }
+    call("start_terminal", { workspacePath: ws }).then(() => {
+      fit.fit();
+      term.focus();
+      const d = fit.proposeDimensions();
+      if (d) call("resize_terminal", { rows: d.rows, cols: d.cols });
     });
 
-    const unlistenPromise = onEvent<string>("terminal://data", (encoded) => {
-      const bytes = b64decode(encoded);
-      term.write(bytes);
+    const ul = onEvent<string>("terminal://data", (enc) => {
+      term.write(b64decode(enc));
     });
 
     term.onData((input) => {
-      const encoded = b64encode(new TextEncoder().encode(input));
-      call("write_terminal", { data: encoded }).catch(() => {});
+      call("write_terminal", { data: b64encode(new TextEncoder().encode(input)) }).catch(() => {});
     });
 
     return () => {
-      resizeObserver.disconnect();
-      unlistenPromise.then((fn) => fn());
+      ro.disconnect();
+      ul.then((fn) => fn());
       term.dispose();
     };
-  }, [workspacePath]);
+  }, [ws]);
 
   return (
     <div
       id={id}
-      ref={containerRef}
-      style={{ width: "100%", height: "100%", background: "#1a1a1a" }}
+      ref={ref}
+      tabIndex={0}
+      style={{ width: "100%", height: "100%", background: "#1a1a1a", outline: "none" }}
     />
   );
 }
