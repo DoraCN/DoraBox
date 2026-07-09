@@ -6,23 +6,25 @@
 
 ## 一、产品定位
 
-- **一句话**：一个装好了一切的"四次元口袋"——打开它，就有一套干净、隔离、可复现的 DORA 开发环境。
+- **一句话**：一个装好了一切的"四次元口袋"——下载安装朵拉魔盒，打开就有一套干净、隔离、可复现的 DORA（纯 Python）开发环境。
 - **面向对象**：零基础学生（多数不熟悉命令行、环境变量、包管理）。
 - **平台**：macOS、Windows、Linux 三平台一致体验。
+- **课程形态**：基础教程 **100% 使用 Python 开发**，学生不接触/不编译 Rust。
 - **核心承诺**：
-  1. 零系统污染：不改动系统 Rust / Python / PATH / shell 配置。
-  2. 零配置门槛：镜像、工具链、依赖开箱即用。
-  3. 可复现：所有人得到完全一致的 dora 版本与运行结果。
+  1. 零系统污染：不改动系统 Python / PATH / shell 配置。
+  2. 零配置门槛：dora（CLI + Python 包）已预编译内置于安装包，学生无需装 Rust 工具链、无需 C 编译器、无需编译。
+  3. 可复现：同一版本魔盒 = 同一版本 dora，所有人结果一致。
 
 ## 二、核心设计原则
 
-1. **完全隔离**：Rust 工具链与 Python 环境都安装在魔盒工作目录内，与系统互不影响。
-2. **工作目录由用户指定**：三平台文件系统差异大，启动时让用户显式选择工作目录，不预设/不硬编码默认路径。
-3. **一切自包含**：可执行程序、第三方包、编译临时文件、模型、课程代码等全部落在工作目录内，卸载=删目录。
-4. **内置终端为唯一官方路径**：课程所有命令都在魔盒内置终端执行，环境变量由魔盒注入，所见即所得。
-5. **国内镜像默认开启**：crates、pip、模型、git 全部走国内镜像，编译/下载不卡顿。
-6. **版本锁定**：dora 源码锁定到指定 commit，保证教学与学生结果一致。
-7. **可清理**：支持分级清理，一键彻底卸载不留残渣。
+1. **纯 Python、免编译**：dora CLI 与 dora Python 包由作者**预编译并打包进朵拉魔盒安装包**，按平台分发。学生端不安装 Rust 工具链、不安装 C 编译器/MSVC/Xcode CLT、不克隆源码、不本地编译。
+2. **产物与环境分置**：**不可变产物**（dora CLI 二进制 + dora wheel）随魔盒 app 分发、装在系统 app 位置；**可变环境**（Python venv、课程代码、模型、缓存）落在用户所选工作目录。
+3. **完全隔离**：Python 环境安装在魔盒工作目录内（独立运行时 + 隔离 venv），与系统 Python 互不影响。
+4. **工作目录由用户指定**：启动时让用户显式选择工作目录，不预设/不硬编码默认路径。
+5. **内置终端为唯一官方路径**：课程所有命令都在魔盒内置终端执行，环境变量由魔盒注入，所见即所得。
+6. **国内镜像默认开启**：pip、模型走国内镜像，下载不卡顿。
+7. **版本锁定**：dora 锁定 commit，由作者据此预编译；同一魔盒版本对应确定的 dora 版本，保证教学与学生结果一致。
+8. **可清理**：支持分级清理，卸载 app + 删工作目录即彻底移除。
 
 ## 三、功能模块
 
@@ -30,102 +32,114 @@
 
 - **启动时选择工作目录**：首次启动引导用户显式选择一个工作目录（可自由放在任意磁盘/分区），不假设任何默认位置。
 - **三平台适配**：
-  - 提供目录选择器，校验路径可写、空间充足、无特殊字符风险。
+  - 提供目录选择器，校验路径可写、**空间充足（建议预留约 10GB，详见 §4.6）**、无特殊字符风险。
   - Windows 注意盘符与长路径；macOS 注意权限与外置卷；Linux 注意挂载点与权限。
-- **记忆与切换**：记住上次选择的工作目录；支持后续在设置中更换或维护多个工作目录。
-- **自包含**：Rust 工具链、Python 环境、dora 源码与产物、缓存、课程工程全部集中在该工作目录下。
+- **记忆与切换**：记住上次选择的工作目录；支持后续在设置中更换或维护多个工作目录（每个工作目录是独立 Python 环境，占用叠加，见 §4.6）。
+- **自包含**：Python 环境、第三方依赖、模型、课程工程全部集中在该工作目录下（dora CLI/wheel 随 app 分发，不在工作目录）。
 
 ### 2. 环境隔离引擎（零污染核心）
 
-- **一切归于工作目录**：所有内容集中存放于用户所选工作目录，卸载/清理时针对该目录即净。
-- **Rust 工具链隔离**：
-  - 自定义 `RUSTUP_HOME` / `CARGO_HOME` 指向工作目录，绝不写入系统 `~/.cargo`、`~/.rustup`。
-  - 自动下载并安装指定版本 Rust 工具链（含 `rustc`、`cargo`、`rustup`）。
+- **一切可变环境归于工作目录**：Python 环境、依赖、模型、课程代码集中存放于工作目录，清理/卸载针对它即净。
+- **无 Rust / 无编译**：学生端不安装 Rust 工具链、不安装 C 编译器；dora CLI 与 wheel 已随 app 预置，无需任何本地编译。
 - **Python 环境隔离**：
-  - 内置独立 Python 运行时 + 隔离虚拟环境（基于 uv 或等价方案），不使用/污染系统 Python。
-  - 所有 `pip install` 均落在隔离环境内。
-- **环境变量注入**：仅在魔盒内置终端会话内注入 `PATH`、`RUSTUP_HOME`、`CARGO_HOME`、`VIRTUAL_ENV` 等，进程级隔离，退出即失效。
+  - **单一共享 venv**：内置独立 Python 运行时 + **一个隔离虚拟环境**（`python/venv`，基于 uv 或等价方案），不使用/污染系统 Python。所有课件/章节**公用这一个 venv**。
+  - **dora Python 包来自预置 wheel**：环境准备时用 app 内置的 dora wheel 本地 `pip install` 进 venv（**wheel 文件本身来自 app、非 PyPI**，版本与内置 CLI 一致）；其运行依赖（如 `pyarrow`）由 pip 经清华源联网补齐。
+  - 其他第三方包（numpy/pyarrow/opencv 等）在同一 venv 内 `pip install`（走清华源），依赖由作者统一规划。
+- **环境变量注入**：仅在魔盒内置终端会话内注入 `PATH`（含 venv 与 dora CLI 目录）、`VIRTUAL_ENV`、`PIP_*`、`MODELSCOPE_CACHE`/`HF_HOME` 等，进程级隔离，退出即失效。
 
 ### 3. 一键环境初始化
 
 - **首次启动引导**：图形化向导，逐步完成环境准备（无需学生手动敲命令）。
 - **准备步骤（自动化 + 进度可视化）**：
   1. 选择/确认工作目录。
-  2. 检测平台与磁盘空间。
-  3. 下载并安装隔离 Rust 工具链。
-  4. 创建隔离 Python 环境。
-  5. 配置国内镜像源。
-  6. 拉取 dora 源码并编译。
-  7. 环境自检，报告"就绪"。
+  2. 检测平台与磁盘空间（建议≥10GB，见 §4.6）。
+  3. 创建隔离 Python 环境（独立运行时 + 共享 venv）。
+  4. 配置国内镜像源（pip 清华）。
+  5. 从 app 内置 dora wheel 安装 dora 包进 venv（wheel 来自 app，其依赖 pyarrow 等经清华源联网补齐）。
+  6. 安装课程所需第三方 Python 依赖（走清华源）。
+  7. 环境自检，报告"就绪"（含 `dora --version` 与 Python `import dora` 双向验证）。
 - **断点续做**：某步失败可重试，不必从头再来。
+- **快**：无 Rust 编译，准备过程通常数分钟内完成。
 
 ### 4. 镜像源管理（内置国内镜像）
 
 - **默认开启的镜像**：
-  - Rust crates：rsproxy / 字节 crates 镜像（配置 `config/cargo-config.toml`）。
-  - Python pip：清华 TUNA 源。
+  - Python pip：清华 TUNA 源（配置 `config/pip.conf`）。
   - 模型权重：**优先 ModelScope（魔搭）**；ModelScope 无对应模型时回退 hf-mirror。
-  - Git：AtomGit（dora 源码本身即托管于此，国内直连）。
 - **可切换**：设置面板中可在"国内镜像 / 官方源"间切换（进阶用户）。
 - **对学生透明**：默认无需任何配置即生效。
+- **说明**：dora 本体（CLI + wheel）已内置于安装包，无需下载源码/crates 镜像。
 
-### 5. dora 源码获取与编译
+### 5. dora 预置（内置于安装包，免下载免编译）
 
-- **锁定源码**：从 `https://atomgit.com/dora-rs/dora` 克隆，检出 commit `25bac6b3e5ed7435f49bd494e0ff4ef81ee0a674`。
-- **一键编译**：调用隔离 cargo 编译 dora CLI 及相关组件。
-- **产物管理**：编译出的 `dora` 二进制放入工作目录并纳入内置终端 `PATH`。
-- **编译缓存**：保留编译产物，重复打开无需重编。
-- **验证**：编译后自动执行 `dora --version` 等校验，确认可用。
+> 采用纯 Python 路线：dora 的 CLI 二进制与 Python wheel 由作者预编译，**打包进朵拉魔盒安装包**。学生装好魔盒即已具备 dora 本体，环境准备时**用内置 wheel 本地安装、不从 PyPI、不做任何编译**（wheel 的运行依赖如 pyarrow 经清华源联网补齐）。
+
+- **发布物矩阵（作者侧）**：作者据锁定 commit 预编译，按平台各出一个安装包：
+  - dora CLI 二进制：mac-arm64 / mac-x64 / win-x64 / linux-x64；
+  - dora Python wheel：匹配内置锁定的 Python 版本与平台 ABI（如 `cp311-*`）。
+  - CLI 与 wheel 同 commit、同版本，随 app 版本一同发布。
+- **CLI 落点**：dora CLI 二进制随魔盒 app 装在系统 app 位置（打进 app、随 app 签名，避免被系统拦截）；魔盒按平台解析其路径并注入内置终端 `PATH`。
+- **Python 包落点**：环境准备时用 app 内置 wheel 本地 `pip install` 进共享 venv 的 site-packages（**wheel 来自 app、不用 PyPI、不编译**；其依赖经清华源联网补齐）。
+- **无需源码/无需 Rust**：学生端不克隆 dora 源码、不装 Rust 工具链、不装 C 编译器（基础教程纯 Python，无 Rust 节点）。
+- **验证**：安装后自动执行 `dora --version`（CLI）+ Python `import dora`（包）双向校验。
+- **换版本**：更换 dora commit = 作者重新出包 + 学生更新魔盒 app（见"更新与维护"）。
 
 ### 6. 内置终端
 
 - **完整交互终端**：基于 pty（如 xterm.js + 后端 pty），支持真实命令交互、颜色、补全。
-- **环境自动就绪**：打开即处于隔离环境，`dora`、`cargo`、`python`、`pip` 均可直接调用；默认工作路径为用户所选工作目录。
+- **环境自动就绪**：打开即处于隔离环境，`dora`、`python`、`pip` 均可直接调用；默认工作路径为用户所选工作目录。（纯 Python 教程，不提供/不需要 `cargo`。）
 - **跨平台一致**：屏蔽 macOS/Windows/Linux 的 shell 差异，课程命令三平台通用。
 - **常用能力**：复制粘贴、字体缩放、清屏、多标签（可选）。
 
 ### 7. 工作区 / 课程工程管理
 
-- **课程仓库集成**：一键克隆课程仓库（含 `examples/`）到工作目录，或指向本地已克隆目录。
+- **课程获取（下载 zip，无需 git）**：一键**下载课程包（zip）**并解压到工作目录 `course/repo`（后端 HTTP 下载 + 解压，**不依赖系统 git**）；或指向本地已有课程目录。走国内可达地址、校验完整性。
 - **章节导航**：列出各章示例工程，一键在内置终端切换到对应目录。
 - **工作目录约定**：课程工程默认置于用户所选工作目录下，便于统一运行与清理。
+- **更新**：课程内容更新 = 重新下载新版 zip 覆盖/并存（版本化），不需要 git。
 
 ### 8. 依赖与节点管理
 
-- **Python 依赖**：在隔离环境内执行 `pip install`（走清华源）。
-- **dora Node Hub**：支持课程用到的 `hub:` 节点拉取（走镜像/AtomGit）。
+- **dora Python 包**：来自 app 内置 wheel，环境准备时本地 `pip install` 进共享 venv（**wheel 来自 app、非 PyPI、不编译**；依赖 pyarrow 等经清华源联网补齐），版本与内置 CLI 一致。
+- **其他 Python 依赖**：课程节点用到的第三方包（如 `numpy`、`pyarrow`、`opencv` 等）在**共享 venv** 内执行 `pip install`（走清华源）。所有课件公用此环境，依赖由作者统一规划以规避版本冲突。
+- **节点形态**：基础教程节点均为 **Python 节点**；课程示例使用本地 `path:` 节点引用（随课程包分发，无需 git/hub）。
 - **模型下载**：轻量 CPU 模型（如 YOLOv8n、小型 VLM）**优先经 ModelScope 下载**并缓存到工作目录，缺失时回退 hf-mirror。
+- **非目标**：不支持 dora Node Hub（`hub:`）与 Rust 节点本地编译（见"非目标"）。
 
 ### 9. dora 运行辅助（可选图形面板）
 
-- **快捷操作**：图形按钮触发 `dora build` / `dora run` / 停止 / 查看日志（底层仍等价于内置终端命令，便于教学对照）。
+- **快捷操作**：图形按钮触发 `dora run` / 停止 / 查看日志（底层仍等价于内置终端命令，便于教学对照）。纯 Python dataflow 直接运行，**无需 `dora build` 编译**。
+- **本地运行模式与生命周期**：课程默认用 `dora run <yml>` 本地模式——它**自动启动并管理 coordinator/daemon**，运行结束自动 `down`，无需学生手动 `dora up`/`dora down`。
+- **进程生命周期兜底**：面板/终端触发的运行若异常中断，或魔盒退出时仍有 dora 后台进程（coordinator/daemon）或运行中的 dataflow，**魔盒负责将其停止/`down`**，确保不残留孤儿进程、不占用端口（呼应"零污染/干净"与清理闭环）。
 - **日志查看**：结构化展示运行日志，便于零基础学生排错。
 - **数据流状态**：显示当前运行的 dataflow、节点状态（对接 dora 可观测能力，进阶可选）。
 
 ### 10. 环境自检与诊断
 
-- **一键体检**：检查工作目录可用性、Rust/Python/dora 版本、镜像连通性、磁盘空间、编译产物完整性。
-- **常见问题提示**：针对典型报错给出中文修复建议（与课程 FAQ 呼应）。
-- **版本信息面板**：清晰展示 dora commit、Rust 版本、Python 版本、当前工作目录，确保与课程一致。
+- **一键体检**：检查工作目录可用性、Python/dora 版本、**Python `import dora` 可用性**、dora CLI 可执行性、镜像连通性、磁盘空间。
+- **常见问题提示**：针对典型报错给出中文修复建议（与课程 FAQ 呼应），尤其是"Python 导入 dora 失败"、"venv 未就绪"这类高频问题。
+- **版本信息面板**：清晰展示魔盒 app 版本、dora commit、内置 Python 版本、**dora Python 包版本（应与 commit 一致）**、当前工作目录，确保与课程一致。
 
 ### 11. 更新与维护
 
-- **课程/源码版本管理**：跟随课程指定的 dora commit；作者更新时可平滑升级。
-- **工具自更新**：魔盒自身版本更新提示。
+- **dora 版本管理**：dora 版本由魔盒 app 版本决定（CLI/wheel 内置）。跟随课程更换 dora commit = 作者重新出包 → 学生更新魔盒 app 即平滑升级。
+- **工具自更新**：魔盒自身版本更新提示（新版含新 dora）。
+- **课程内容更新**：课程包（`course/repo`）可重新下载新版 zip 更新，与 app 更新解耦（无需 git）。
 
 ### 12. 卸载与清理（零污染闭环）
 
-- **分级清理**：见"工作目录结构规划 - 分级清理策略"。
-- **一键彻底卸载**：删除整个工作目录即彻底移除，不在系统目录、shell 配置、注册表（Windows）留下痕迹。
+- **清理前先停运行态**：清理/卸载前，先停止所有 dora 后台进程（coordinator/daemon）与运行中的 dataflow，避免进程占用导致删除失败或残留。
+- **分级清理**：见"工作目录结构规划 - 分级清理策略"（清理缓存 / 清理 Python 环境 / 清理模型 / 彻底清理工作目录）。
+- **彻底卸载**：分两部分——① 在魔盒内"彻底清理工作目录"（删除该工作目录的 Python 环境/课程/模型/缓存）；② 卸载魔盒 app（标准卸载，移除 dora CLI/wheel）。注意：直接从系统卸载 app **不会**自动删工作目录（路径由用户选定，可能有多个），魔盒在卸载引导中列出已知工作目录路径供用户确认删除。两者均不在系统目录、shell 配置、注册表（Windows）留下痕迹。
 
 ## 四、工作目录结构规划
 
-> 核心思路：按"生命周期/易变性"分层，让半永久大件（工具链）、可重建缓存、引擎源码与产物、高频接触的课程代码彼此隔离，从而支撑分级清理与清晰的环境变量注入。
+> 核心思路：工作目录只放**可变环境**（Python、依赖、模型、课程代码、缓存）；**不可变产物**（dora CLI/wheel）随魔盒 app 分发、不在工作目录。按易变性分层以支撑分级清理与清晰的环境变量注入。
 
 ### 4.1 设计原则
 
-1. **一切自包含**：所有内容都在用户所选工作目录内，卸载=删目录。
-2. **按易变性分区**：工具链（半永久大件）/ 可重建缓存 / 引擎源码与产物 / 课程代码与练习 / 魔盒元数据。
+1. **产物与环境分置**：dora CLI/wheel 在 app（不可变），工作目录只放可变环境；卸载 = 卸 app + 删工作目录。
+2. **按易变性分区**：Python 环境（半永久）/ 可重建缓存 / 模型（昂贵）/ 课程代码 / 魔盒元数据。
 3. **环境变量精准映射**：每个子目录对应一个明确的 env。
 4. **跨平台稳妥**：目录名全小写 ASCII、无空格，规避 Windows 长路径/盘符坑。
 
@@ -134,86 +148,93 @@
 ```
 <用户所选工作目录>/                 # 例如 D:\DoraBox 或 /home/xx/dorabox
 ├── .dorabox/                      # ① 魔盒元数据（隐藏，学生勿动）
-│   ├── config.json                #   工作目录/镜像开关/版本锁记录
+│   ├── config.json                #   工作目录/镜像开关/版本记录（app 版本、dora commit、Python 版本）
 │   ├── state.json                 #   环境就绪状态、断点续做进度
-│   └── logs/                      #   魔盒操作日志、编译日志
+│   └── logs/                      #   魔盒操作日志
 │
-├── toolchains/                    # ② 语言工具链（半永久大件）
-│   ├── rust/
-│   │   ├── rustup/                #   RUSTUP_HOME（工具链本体）
-│   │   └── cargo/                 #   CARGO_HOME（bin/ + registry 依赖缓存 + git）
-│   └── python/
-│       ├── runtime/               #   独立 Python 运行时（uv 安装）
-│       └── venv/                  #   隔离虚拟环境 VIRTUAL_ENV（第三方 pip 包在此）
+├── python/                        # ② Python 环境（半永久）
+│   ├── runtime/                   #   独立 Python 运行时（uv 安装）
+│   └── venv/                      #   共享隔离虚拟环境 VIRTUAL_ENV（site-packages：dora wheel + 第三方 pip 包）
 │
-├── engine/                        # ③ dora 引擎（锁定源码 + 编译）
-│   └── dora/
-│       ├── src/                   #   AtomGit 克隆源码 @ 25bac6b3…
-│       ├── target/                #   编译临时文件 + 产物（CARGO_TARGET_DIR，体积大）
-│       └── bin/                   #   最终 dora 可执行程序（纳入 PATH）
-│
-├── caches/                        # ④ 可重建缓存（"清理缓存"首选目标）
+├── caches/                        # ③ 可重建缓存（"清理缓存"首选目标）
 │   ├── pip/                       #   PIP_CACHE_DIR
 │   ├── uv/                        #   UV_CACHE_DIR
-│   └── nodehub/                   #   dora Node Hub 拉取缓存
+│   └── tmp/                       #   临时文件（可选注入 TMPDIR/TEMP/TMP）
 │
-├── models/                        # ⑤ 模型权重（大件、下载贵，独立管理，不随清缓存删除）
+├── models/                        # ④ 模型权重（大件、下载贵，独立管理，不随清缓存删除）
 │   ├── modelscope/                #   MODELSCOPE_CACHE（优先）
 │   └── hf/                        #   HF_HOME（回退）
 │
-├── config/                        # ⑥ 注入的镜像/工具配置
-│   ├── cargo-config.toml          #   crates 镜像（rsproxy/字节）
+├── config/                        # ⑤ 注入的工具配置
 │   └── pip.conf                   #   pip 清华源
 │
-└── course/                        # ⑦ 课程内容（学生高频接触）
-    ├── repo/                      #   git clone 的课程仓库（docs/ + examples/）
+└── course/                        # ⑥ 课程内容（学生高频接触）
+    ├── repo/                      #   下载解压的课程包（docs/ + examples/，zip 获取，无需 git）
     └── workspace/                 #   学生自由练习/自建工程
+
+（不可变产物·不在工作目录）
+魔盒 app 安装位置/                   # 随 app 分发、随 app 签名
+├── dora CLI 二进制                 #   按平台内置；魔盒解析其路径并注入 PATH
+└── dora wheel                     #   环境准备时本地 pip install 进 venv
 ```
 
 ### 4.3 环境变量映射表（内置终端注入）
 
 | 目标 | 环境变量 | 指向 |
 |------|---------|------|
-| Rust 工具链 | `RUSTUP_HOME` | `toolchains/rust/rustup` |
-| Cargo 主目录+依赖缓存 | `CARGO_HOME` | `toolchains/rust/cargo` |
-| 编译产物/临时 | `CARGO_TARGET_DIR` | `engine/dora/target` |
-| Python 虚拟环境 | `VIRTUAL_ENV` | `toolchains/python/venv` |
+| Python 虚拟环境 | `VIRTUAL_ENV` | `python/venv` |
 | pip 缓存 | `PIP_CACHE_DIR` | `caches/pip` |
-| uv 缓存/Python 安装 | `UV_CACHE_DIR` / `UV_PYTHON_INSTALL_DIR` | `caches/uv` / `toolchains/python` |
+| uv 缓存/Python 安装 | `UV_CACHE_DIR` / `UV_PYTHON_INSTALL_DIR` | `caches/uv` / `python/runtime` |
 | 模型（魔搭优先） | `MODELSCOPE_CACHE` | `models/modelscope` |
 | 模型（回退） | `HF_HOME` | `models/hf` |
-| 可执行程序 | `PATH`（前置） | `cargo/bin` + `engine/dora/bin` + `venv/bin`（win 为 `Scripts`） |
+| 临时文件（可选） | `TMPDIR`（*nix）/ `TEMP`+`TMP`（win） | `caches/tmp` |
+| 可执行程序 | `PATH`（前置） | `venv/bin`（win 为 `Scripts`）+ dora CLI 目录（app 内） |
 | pip 镜像 | `PIP_CONFIG_FILE` | `config/pip.conf` |
 
-> 第三方包落点：Rust 依赖缓存在 `CARGO_HOME/registry`（cargo 规范，不硬拆）；Python 第三方包装进 `venv`；两者都在工作目录内，仍满足"全部自包含"。
+> **dora CLI 的 PATH**：dora CLI 二进制在魔盒 app 安装位置（随平台不同），魔盒按平台解析路径并前置注入 `PATH`，使内置终端可直接 `dora`。
+>
+> Python 第三方包（含 dora wheel）统一装进 `venv` 的 site-packages，都在工作目录内（除 dora CLI 外自包含）。
 
 ### 4.4 分级清理策略
 
 | 操作 | 删除范围 | 效果 |
 |------|---------|------|
-| 清理缓存 | `caches/` + `engine/dora/target` | 释放最多空间，源码/工具链/模型保留，下次自动重建 |
+| 清理缓存 | `caches/`（`pip/`、`uv/`、`tmp/`） | 释放空间；Python 环境/模型/课程保留 |
+| 清理 Python 环境 | `python/venv`（site-packages，含 dora wheel + 第三方包） | 重置 Python 依赖；下次准备时重建 venv + 从内置 wheel 重装 dora + 重装第三方包 |
 | 清理模型 | `models/` | 学生显式操作，删除昂贵模型权重（下次用时重下） |
-| 重置引擎 | `engine/` | 重新克隆+编译 dora，工具链保留 |
-| 重置环境 | `toolchains/` + `engine/` + `caches/` + `models/` | 保留 `course/`（学生代码不丢） |
-| 彻底卸载 | 整个工作目录 | 零残留 |
+| 彻底清理工作目录 | 整个工作目录 | 清空该工作目录的全部环境；dora CLI/wheel 在 app 不受影响 |
+| 彻底卸载 | 卸载魔盒 app + 删工作目录 | 零残留（app 标准卸载移除 dora CLI/wheel） |
 
 > 把"课程代码"单独放 `course/`、"可重建物"放 `caches/`、"昂贵模型"独立放 `models/`：清缓存释放空间时不误删模型，也绝不误删学生自己的代码。
+>
+> dora 本体（CLI/wheel）在 app、不在工作目录，故清理工作目录不影响 dora 安装；更换 dora 版本走"更新魔盒 app"。
 
 ### 4.5 跨平台注意
 
-- **目录命名**：全小写、无空格、无中文，避免 Windows/编译工具链踩坑。
-- **PATH 分隔与 bin 目录**：Windows 用 `;` 与 `Scripts/`，macOS/Linux 用 `:` 与 `bin/`，由魔盒按平台注入。
-- **长路径**：Windows 建议工作目录尽量靠近盘符根（如 `D:\DoraBox`），减少 `target/` 深路径超长风险。
+- **目录命名**：全小写、无空格、无中文，避免 Windows 路径踩坑。
+- **PATH 分隔与 venv 目录**：Windows 用 `;` 与 `Scripts/`，macOS/Linux 用 `:` 与 `bin/`，由魔盒按平台注入。
+- **dora CLI 定位**：dora CLI 在 app 安装位置，魔盒按平台解析其路径并注入 PATH。
+- **长路径**：Windows 建议工作目录尽量靠近盘符根（如 `D:\DoraBox`），减少深层 Python 包路径超长风险。
 - **权限/外置卷**：macOS 外置卷、Linux 挂载点需校验可执行与可写权限。
+
+### 4.6 磁盘空间要求
+
+> 纯 Python 路线无 Rust 编译、无 target 大件，工作目录开销主要是 Python 环境 + 依赖 + 模型 + 课程代码。dora CLI/wheel 在 app 安装包内（另计，通常数百 MB 级）。
+
+- **预估占用**：单个工作目录完整环境（Python 运行时 + venv 依赖 + 缓存 + 模型 + 课程）**约几 GB 量级**（模型多时更大）。
+- **推荐预留**：**建议工作目录所在磁盘预留约 10GB 可用空间**，为依赖与模型下载留余量。
+- **准入校验（F01）**：选择/确认工作目录时校验可用空间；不足时给中文提示（更换磁盘或清理）。
+- **体检复用（F11）**：一键体检复用同一空间判断，磁盘紧张时提示"清理缓存"释放空间。
+- **多工作目录成本**：每个工作目录是独立 Python 环境，占用叠加（但因无 Rust，单个仅几 GB，成本远低于旧方案）。
 
 ## 五、典型用户流程
 
 ### 首次使用
-1. 下载安装朵拉魔盒 → 打开。
+1. 下载安装朵拉魔盒（按平台选择对应安装包）→ 打开。
 2. **选择工作目录**（任意磁盘/分区）。
-3. 点击"准备环境" → 向导自动完成（工具链、Python、镜像、编译 dora）。
-4. 看到"环境就绪" → 一键克隆课程仓库到工作目录。
-5. 在章节列表选择"小项目①" → 打开内置终端 → `dora build` / `dora run`。
+3. 点击"准备环境" → 向导自动完成（建 Python 环境、配镜像、从内置 wheel 装 dora、装第三方依赖）；无 Rust 编译，数分钟内完成。
+4. 看到"环境就绪"（`dora --version` 与 `import dora` 均通过）→ 一键下载课程包（zip）到工作目录。
+5. 在章节列表选择"小项目①" → 打开内置终端 → `dora run`（本地模式自动起止 daemon）。
 
 ### 日常使用
 1. 打开魔盒（自动加载上次工作目录，环境已就绪）。
@@ -225,6 +246,8 @@
 - 不做通用 IDE（学生仍可用 VSCode 等编辑文件，仅在魔盒内置终端运行命令）。
 - 不替代 dora 本身的功能，仅负责"环境准备 + 运行入口"。
 - 不面向生产部署，聚焦教学场景。
+- **不做本地编译 dora / Rust 节点**：dora 由作者预编译内置；基础教程纯 Python，学生不编译 Rust，故不装 Rust 工具链/C 编译器。
+- **不支持 dora Node Hub（`hub:` 节点）**：课程示例使用本地 `path:` 节点引用（随课程包分发）。
 
 ## 七、与课程的关系
 
@@ -236,8 +259,9 @@
 > 本工具由作者开发，课程不讲其实现；此处仅作实现方向记录。
 
 - **桌面框架**：**Tauri v2**（Rust 后端 + Web 前端）。
-  - 与 dora "100% Rust" 品牌一致；三平台打包，体积/内存小。
-  - Rust 后端天然擅长本工具的核心工作：下载/管理 Rust 工具链、克隆并编译 dora 源码、拼装环境变量、拉起子进程与下载（`std::process`、`reqwest` 等）。
+  - 与 dora "100% Rust" 品牌一致；三平台打包，体积/内存小；便于把 dora CLI 二进制打进 app 并随 app 签名。
+  - Rust 后端天然擅长本工具的核心工作：管理 Python 运行时/venv、从内置 wheel 安装 dora、拼装环境变量、拉起子进程与下载（`std::process`、`reqwest` 等）。
+- **dora 分发**：作者预编译 dora CLI（各平台）+ dora wheel（各平台/Python ABI），打进对应平台的魔盒安装包；正式分发做代码签名（带时间戳）。
 - **内置终端**：前端 **xterm.js** + 后端 **portable-pty**（Rust）实现真实 pty 交互。
 - **前端**：Web 技术栈（用于图形向导、终端界面、运行面板、诊断页）。
 
